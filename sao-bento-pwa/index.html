@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b5d3b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="São Bento">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>São Bento — Simulador de Governo de Portugal</title>
+<meta name="claude:search" content="Jogo educativo de simulação em que governas Portugal como primeiro-ministro a partir de 2026, com dados reais do Orçamento do Estado. Defines escalões de IRS, IRC, IVA, despesa pública, função pública, pensões, salário mínimo e política de imigração, aprovas orçamentos no parlamento e enfrentas eleições. Painel com indicadores, hemiciclo da Assembleia da República e gráficos. Simulador de governo ao estilo de Democracy ou Tropico, em português.">
+<style>/* VOICE: sóbrio e institucional, como um relatório do OE com alma de jogo
+   IDEA: o gabinete de São Bento — painel do Diário da República + hemiciclo
+   PICTURE: painel de indicadores, hemiciclo da AR, gráficos de evolução
+   COLOUR and TYPE: verde e vermelho da bandeira sobre papel; serifa Georgia para números
+   LAYOUT: cabeçalho fixo, separadores, barra de ação no fundo */
+:root{--bg:#f3efe6;--card:#fffdf8;--ink:#1c1b19;--mut:#6d675c;--line:#e3dccd;--green:#0b5d3b;--green2:#1f7a4d;--red:#b3261e;--gold:#c99a1b;--warn:#b86b00;--chart:#0b5d3b;--soft:#ebe5d7}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141513;--card:#1d1f1c;--ink:#ece8df;--mut:#a39d90;--line:#33352f;--green:#4fb486;--green2:#4fb486;--red:#ef7b72;--gold:#e0b84a;--warn:#e6a23c;--chart:#5fc596;--soft:#262823}}
+:root[data-theme=dark]{--bg:#141513;--card:#1d1f1c;--ink:#ece8df;--mut:#a39d90;--line:#33352f;--green:#4fb486;--green2:#4fb486;--red:#ef7b72;--gold:#e0b84a;--warn:#e6a23c;--chart:#5fc596;--soft:#262823}
+:root{color-scheme:light dark}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;overflow-x:clip;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3,.brand .t,.cv,.tile b,.lsc{font-family:Georgia,"Iowan Old Style","Times New Roman",serif}
+h2{font-size:21px;margin:22px 0 10px}h3{font-size:16px;margin:0 0 10px}
+button{font:inherit;cursor:pointer}input,select{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.flag{width:34px;height:24px;border-radius:3px;background:linear-gradient(90deg,#046a38 0 40%,#da291c 40%);position:relative;flex:none}
+.flag:after{content:"";position:absolute;left:40%;top:50%;width:11px;height:11px;margin:-5.5px;border-radius:50%;background:#ffe900;box-shadow:0 0 0 1.5px #da291c}
+.flag.fbig{width:72px;height:50px;margin:0 auto 10px}.flag.fbig:after{width:22px;height:22px;margin:-11px}
+.brand .t{font-size:20px;font-weight:700;line-height:1}.brand .s{font-size:12px;color:var(--mut)}
+.hstats{display:flex;gap:16px;margin-left:auto;flex-wrap:wrap}.hstats div{display:flex;flex-direction:column}.hstats span{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}.hstats b{font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line);position:sticky;top:57px;z-index:19;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:1px solid transparent;background:none;padding:7px 12px;border-radius:999px;color:var(--mut);display:flex;gap:6px;align-items:center;white-space:nowrap}
+.tabs button.on{background:var(--card);border-color:var(--line);color:var(--ink);font-weight:600}
+main{max-width:1180px;margin:0 auto;padding:14px}
+.grid{display:grid;gap:12px}.tiles{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}.charts{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.reforms,.learn{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}@media(max-width:820px){.two{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:12px}.grid .card{margin-top:0}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column}
+.tile span{font-size:12px;color:var(--mut)}.tile b{font-size:22px;font-variant-numeric:tabular-nums;margin:2px 0}.tile i{font-style:normal;font-size:12px;color:var(--mut)}
+.chartcard .ct{font-size:13px;color:var(--mut)}.chartcard .cv{font-size:20px;font-weight:700}
+.chart{width:100%;height:auto;display:block;margin-top:4px}.chart .grid,.compass .grid{stroke:var(--line);stroke-width:1}.chart .refl{stroke:var(--mut);stroke-dasharray:3 3;stroke-width:1}
+.chart .ln{fill:none;stroke:var(--chart);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.chart .dot{fill:var(--chart);stroke:var(--card);stroke-width:1.5}.chart .hit{fill:transparent}.chart .pt:hover .dot{r:5}
+.ax{font-size:9px;fill:var(--mut);font-family:system-ui,sans-serif}.ax.b{font-weight:700;fill:var(--ink);font-size:11px}
+.proj{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:12px 14px;margin-top:12px}
+.projh{font-weight:700;margin-bottom:8px}.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pg div{display:flex;flex-direction:column}.pg span{font-size:12px;color:var(--mut)}.pg b{font-size:18px;font-variant-numeric:tabular-nums}.pg i{font-style:normal;font-size:12px;color:var(--mut)}
+.pg .bad b,.neg{color:var(--red)}.pg .warn b{color:var(--warn)}.pg .good b,.pos{color:var(--green2)}
+.vprev{margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--soft);font-size:14px}.vprev.bad{box-shadow:inset 3px 0 var(--red)}.vprev.good{box-shadow:inset 3px 0 var(--green2)}
+.mut{color:var(--mut)}.sm{font-size:12.5px}.center{text-align:center}.lead{font-size:16px;max-width:760px}
+.note{padding:10px 12px;border-radius:10px;background:var(--soft);font-size:14px;margin-top:4px}.note.ok{box-shadow:inset 3px 0 var(--gold)}.note.bad{box-shadow:inset 3px 0 var(--red)}
+.qb{display:grid;grid-template-columns:150px 1fr 30px;align-items:center;gap:8px;margin:5px 0;font-size:13.5px}.qt{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.qf{height:100%;border-radius:4px}
+.qf.good{background:var(--green2)}.qf.warn{background:var(--gold)}.qf.bad{background:var(--red)}.qb b{text-align:right;font-variant-numeric:tabular-nums}
+.news{font-size:13.5px;padding:7px 0;border-bottom:1px solid var(--line)}.news span{color:var(--mut);margin-right:8px;font-variant-numeric:tabular-nums}.news.good{box-shadow:inset 3px 0 var(--green2);padding-left:9px}.news.bad{box-shadow:inset 3px 0 var(--red);padding-left:9px}.news.neutral{padding-left:9px;box-shadow:inset 3px 0 var(--line)}
+.hb{display:grid;grid-template-columns:minmax(120px,1.3fr) 1fr 46px;gap:8px;align-items:center;font-size:13px;margin:5px 0}.ht{height:10px;background:var(--soft);border-radius:3px}.hf{height:100%;border-radius:0 4px 4px 0}.hf.rev{background:var(--green2)}.hf.exp{background:var(--gold)}.hb b{text-align:right;font-variant-numeric:tabular-nums}
+.ctls{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:4px 22px}
+.ctl{margin:10px 0}.ctlh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:14px}.ctlh b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctl input[type=range]{width:100%;accent-color:var(--green);height:28px}.ctl input[type=text],.ctl select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.ctl input[type=color]{width:60px;height:34px;border:1px solid var(--line);border-radius:8px;background:none}
+.sub{font-size:12px;color:var(--mut)}
+details.info{font-size:13px;color:var(--mut);margin-top:2px}details.info summary{cursor:pointer;color:var(--green);width:max-content}details.info p{margin:6px 0 0}
+.sw{display:flex;gap:10px;align-items:center;cursor:pointer;font-size:14px}.sw input{position:absolute;opacity:0}.sw span{width:40px;height:22px;border-radius:11px;background:var(--line);position:relative;flex:none;transition:.2s}
+.sw span:after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}.sw input:checked+span{background:var(--green)}.sw input:checked+span:after{left:21px}.sw input:focus-visible+span{outline:2px solid var(--gold)}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}.tbl th{text-align:left;font-weight:600;color:var(--mut);font-size:12px;border-bottom:1px solid var(--line);padding:6px 4px}.tbl td{padding:6px 4px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.tbl tr.me td{font-weight:700}
+.num{width:64px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);text-align:right}
+.simg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.simg div{background:var(--soft);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column}.simg span{font-size:12px;color:var(--mut)}.simg b{font-size:17px}.simg i{font-style:normal;font-size:11.5px;color:var(--mut)}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:14px}.kv b{font-variant-numeric:tabular-nums}
+.radios{display:grid;gap:8px}.rad{display:block;border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer}.rad input{position:absolute;opacity:0}.rad b{display:block}.rad span{font-size:13px;color:var(--mut)}.rad.on{border-color:var(--green);box-shadow:inset 3px 0 var(--green)}
+.reform p{font-size:14px;margin:0 0 8px}.reform.done{opacity:.85;border-color:var(--green)}.tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}.tags span{font-size:12px;background:var(--soft);padding:3px 8px;border-radius:999px}
+.badge{font-size:13px;color:var(--green2);font-weight:600;margin-top:8px}.badge.mutb{color:var(--mut)}
+.sm2{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;border-radius:8px;margin:8px 6px 0 0;font-size:14px}.sm2:hover:not(:disabled){border-color:var(--green)}.sm2:disabled{opacity:.45;cursor:not-allowed}.sm2.danger{color:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:4px}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));justify-content:flex-end}
+.bm{font-size:13px;color:var(--mut);margin-right:auto}
+.big{background:var(--green);color:#fff;border:none;padding:12px 20px;border-radius:10px;font-weight:700;font-size:15px;margin-top:12px}.bar .big{margin:0}.big:hover{filter:brightness(1.08)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .big{color:#0d1410}}:root[data-theme=dark] .big{color:#0d1410}
+.hemi{width:100%;max-width:420px;display:block;margin:0 auto}.hemin{font-size:16px;font-weight:700;fill:var(--ink);font-family:Georgia,serif}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;font-size:13px;margin:6px 0}.legend i,.dotc{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:baseline}
+.rel{position:relative;height:8px;background:var(--soft);border-radius:4px;width:90px}.rel div{position:absolute;top:0;height:100%;border-radius:4px}.rel .p{background:var(--green2)}.rel .n{background:var(--red)}
+.st{font-size:12px;padding:2px 8px;border-radius:999px;white-space:nowrap}.st.favor{background:#1f7a4d22;color:var(--green2)}.st.contra{background:#b3261e22;color:var(--red)}.st.abst{background:var(--soft);color:var(--mut)}
+.compass{width:100%;max-width:480px;display:block;margin:0 auto}.cbg{fill:var(--soft)}.compass .me{fill:none;stroke:var(--ink);stroke-width:2.5}
+.ov{position:fixed;inset:0;background:#0008;z-index:50;display:flex;align-items:center;justify-content:center;padding:14px}
+.md{background:var(--card);border-radius:14px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:20px 22px;box-shadow:0 20px 60px #0006}.md.wide{max-width:760px}.md h2{margin-top:4px}
+.evq{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--gold);font-weight:700}
+.learnbox{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:13.5px;margin:10px 0}
+.choices{display:grid;gap:8px;margin-top:12px}.choice{text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:12px 14px;border-radius:10px;font-weight:600}.choice:hover{border-color:var(--green)}.choice small{display:block;font-weight:400;color:var(--mut);margin-top:2px}
+.outc{font-size:16px}
+.contrib .cb{display:grid;grid-template-columns:minmax(150px,1.4fr) 1fr 50px;gap:8px;align-items:center;font-size:13px;margin:4px 0}.cbt{position:relative;height:9px;background:var(--soft);border-radius:3px}.cbt:after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--mut)}.cbf{position:absolute;top:0;height:100%;border-radius:3px}.cbf.p{background:var(--green2)}.cbf.n{background:var(--red)}.cb b{text-align:right;font-variant-numeric:tabular-nums}
+.contrib .cb:has(> b:nth-child(2)){grid-template-columns:1fr 60px}
+.negs{display:grid;gap:8px}.neg1{border:1px solid var(--line);border-radius:10px;padding:8px 10px}.neg1 b{display:block}
+.legacy{display:flex;gap:16px;align-items:center;background:var(--soft);border-radius:12px;padding:14px;margin:12px 0}.lsc{font-size:46px;font-weight:700;color:var(--green)}
+.start{max-width:640px;margin:0 auto;padding:30px 16px 40px;text-align:left}.start h1{text-align:center;font-size:40px;margin:0}.start .lead{text-align:center;margin:8px auto 14px}.start>.big{width:100%}
+.rep td:first-child{color:var(--mut)}
+@media(max-width:560px){.top{position:static;padding:10px 12px}.hstats{display:grid;grid-template-columns:1.6fr 1fr 1fr .7fr;gap:6px;width:100%}.hstats span{font-size:9.5px}.hstats b{font-size:13.5px}.tabs{top:0}.qb{grid-template-columns:118px 1fr 28px}.bm{display:none}.bar .big{width:100%}.simg{grid-template-columns:1fr}.tbl{font-size:12.5px}.num{width:54px}.tile b{font-size:19px}}
+
+.rev{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;cursor:pointer}.rev input{margin-top:4px;width:18px;height:18px;accent-color:var(--green);flex:none}.rev div{display:flex;flex-direction:column;gap:3px}.rev span{font-size:13px;color:var(--mut)}.rev em{font-size:12.5px;font-style:normal;color:var(--gold)}.rev small{font-size:12.5px}.rev.done{border-color:var(--green)}
+.kv2{padding:7px 0;border-bottom:1px dashed var(--line);display:flex;flex-direction:column;font-size:14px}.kv2 span{font-size:12.5px;color:var(--mut)}
+.danger-zone{border-color:var(--red);box-shadow:inset 4px 0 var(--red)}.meter{display:grid;grid-template-columns:minmax(150px,260px) 1fr 34px;gap:10px;align-items:center;margin:6px 0;font-size:13.5px}.meter b{text-align:right}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+/* =========================================================
+   SÃO BENTO — motor económico e orçamental
+   Valores de partida calibrados ao Orçamento do Estado 2026
+   (aproximações didáticas, não um modelo oficial)
+   ========================================================= */
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const gauss = (s) => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return s * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+const deep = (o) => JSON.parse(JSON.stringify(o));
+const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
+
+/* Distribuição estilizada dos agregados por rendimento coletável (2026)
+   [rendimento coletável €, milhões de agregados] */
+const IRS_GROUPS = [[3000, 0.9], [7000, 0.8], [10000, 0.8], [13000, 0.75], [16000, 0.65], [20000, 0.6], [26000, 0.5], [35000, 0.45], [50000, 0.3], [75000, 0.15], [140000, 0.07], [400000, 0.012]];
+const DED_ESP = 4462; // dedução específica aprox. (trabalho dependente)
+
+const BASE_SPEND = { saude: 11, educacao: 3.5, ciencia: 2.5, prestacoes: 9.8, defesa: 4.5, seguranca: 2.5, habitacao: 1.5, investimento: 9.0, autarquias: 4.0, cultura: 1.2, outros: 0 };
+const SPEND_LABELS = {
+  saude: 'Saúde — SNS (bens, serviços, medicamentos)', educacao: 'Educação (funcionamento)', ciencia: 'Ensino superior e ciência',
+  prestacoes: 'Prestações sociais (RSI, abono, doença, CSI…)', defesa: 'Defesa (equipamento e operações)', seguranca: 'Segurança interna e justiça',
+  habitacao: 'Habitação', investimento: 'Investimento público (ferrovia, estradas, PRR…)', autarquias: 'Transferências para autarquias e regiões',
+  cultura: 'Cultura e ambiente', outros: 'Outras despesas (funcionamento, subsídios, contribuição UE)'
+};
+const REV_LABELS = { novos: 'Novos impostos e taxas (heranças, fortunas, carbono, turística, extraordinária, mais-valias)', irs: 'IRS', iva: 'IVA', irc: 'IRC', ss: 'Contribuições Segurança Social', isp: 'ISP e impostos especiais (tabaco, álcool, ISV)', pat: 'Impostos sobre património (IMI, IMT, AIMI)', outImp: 'Imposto do Selo e outros', outras: 'Outras receitas (fundos UE/PRR, taxas, vendas, dividendos)' };
+const EXP_LABELS = Object.assign({ salarios: 'Salários da Função Pública', pensoes: 'Pensões (Segurança Social + CGA)', desemprego: 'Subsídio de desemprego', juros: 'Juros da dívida', reformas: 'Custos de reformas estruturais', extra: 'Despesa extraordinária (acontecimentos)' }, SPEND_LABELS);
+
+function baseP() {
+  return {
+    irs: { rates: [12.2, 15.2, 20.7, 23.6, 30.6, 34.6, 43.1, 44.6, 48], limits: [8342, 12587, 17838, 23089, 29397, 43090, 46566, 86634], jovem: true, solid: true, index: 3.88 },
+    irc: 19, ivaN: 23, ivaI: 13, ivaR: 6, tsuE: 23.75, tsuT: 11, isp: 100, pat: 100,
+    smn: 920, fpHead: 1.0, fpPay: 2.2, pensUpd: 2.6,
+    spend: deep(BASE_SPEND),
+    imm: 'regulada', aima: 0.15, integra: 0.10, ifici: true, golden: false,
+    tax: defTax()
+  };
+}
+function defConst() { return { lastRev: 2005, lastTry: 0, adopted: {}, nSeats: 230, regime: 'democracia', captura: 0, steps: {}, militar: 85, repressao: 0, estab: 50, sancoes: 0 }; }
+const CS = (S) => S.const || (S.const = defConst());
+const AUTO = (S) => CS(S).regime === 'autoritario';
+const nSeats = (S) => { const t = Object.values(S.seats || {}).reduce((a, b) => a + b, 0); return t || CS(S).nSeats; };
+const majority = (S) => Math.floor(nSeats(S) / 2) + 1;
+function defTax() { return { heranca: 0, fortuna: 0, carbono: 0, turistica: 0, windfall: false, capital: 28 }; }
+const TX = (P) => P.tax || defTax();
+function prevP2025() { const p = baseP(); p.irc = 20; p.smn = 870; p.irs.rates = [12.5, 15.7, 21.2, 24.1, 31.1, 34.9, 43.1, 44.6, 48]; return p; }
+
+const ivaEff = (P) => 0.62 * P.ivaN + 0.13 * P.ivaI + 0.25 * P.ivaR;
+const EFF0 = ivaEff(baseP());
+
+function irsProg(inc, rates, limits) {
+  let t = 0, prev = 0;
+  for (let i = 0; i < rates.length; i++) {
+    const lim = i < limits.length ? limits[i] : Infinity;
+    if (inc > prev) t += (Math.min(inc, lim) - prev) * rates[i] / 100;
+    prev = lim;
+  }
+  return t;
+}
+function irsSolid(inc) { let t = 0; if (inc > 80000) t += (Math.min(inc, 250000) - 80000) * 0.025; if (inc > 250000) t += (inc - 250000) * 0.05; return t; }
+function irsHousehold(inc, P, W, smn) {
+  const prog = irsProg(inc, P.irs.rates, P.irs.limits) + (P.irs.solid ? irsSolid(inc) : 0);
+  const gross = inc + DED_ESP * W;
+  return Math.max(0, Math.min(prog, gross - smn * 14)); // mínimo de existência
+}
+function irsRaw(P, W, smn) {
+  const top = P.irs.rates[8];
+  const behav = Math.pow((1 - top / 100) / 0.52, 0.4);
+  let t = 0;
+  for (const [inc, w] of IRS_GROUPS) {
+    const f = inc >= 75000 ? behav : 1;
+    t += w * 1e6 * irsHousehold(inc * W * f, P, W, smn);
+  }
+  return t / 1e9;
+}
+function irsTypicalRate(P, W) { const inc = 20000 * W; return irsHousehold(inc, P, W, P.smn) / (inc + DED_ESP * W) * 100; }
+
+/* ---------- Partidos (posições aproximadas, eixo económico e migratório) ---------- */
+const PARTIES = [
+  { id: 'PCP', name: 'CDU (PCP-PEV)', short: 'CDU', color: '#c1121f', econ: -0.9, imm: 0.4, seats: 3, vote: 3.0 },
+  { id: 'BE', name: 'Bloco de Esquerda', short: 'BE', color: '#8c1c4a', econ: -0.85, imm: 0.85, seats: 1, vote: 2.0 },
+  { id: 'L', name: 'Livre', short: 'Livre', color: '#6ab023', econ: -0.6, imm: 0.8, seats: 6, vote: 4.2 },
+  { id: 'PS', name: 'Partido Socialista', short: 'PS', color: '#e8559a', econ: -0.35, imm: 0.4, seats: 58, vote: 22.8 },
+  { id: 'PAN', name: 'PAN', short: 'PAN', color: '#1f9e89', econ: -0.3, imm: 0.6, seats: 1, vote: 1.4 },
+  { id: 'JPP', name: 'Juntos Pelo Povo', short: 'JPP', color: '#c9a227', econ: 0.0, imm: 0.0, seats: 1, vote: 0.3 },
+  { id: 'AD', name: 'AD (PSD/CDS)', short: 'AD', color: '#f08a24', econ: 0.4, imm: -0.2, seats: 91, vote: 32.1 },
+  { id: 'IL', name: 'Iniciativa Liberal', short: 'IL', color: '#14a0d8', econ: 0.9, imm: 0.3, seats: 9, vote: 5.4 },
+  { id: 'CH', name: 'Chega', short: 'Chega', color: '#26385f', econ: 0.2, imm: -0.9, seats: 60, vote: 22.8 }
+];
+const IMM_OPEN = { aberta: 0.9, regulada: 0.0, restritiva: -0.55, fechada: -0.95 };
+const IMM_BASE = { aberta: 0.22, regulada: 0.13, restritiva: 0.06, fechada: 0.02 };
+
+/* ---------- Rating ---------- */
+const RATINGS = ['B', 'BB', 'BB+', 'BBB-', 'BBB', 'BBB+', 'A-', 'A', 'A+', 'AA-', 'AA'];
+const RATING_TH = [-1e9, 8, 15, 22, 29, 36, 43, 50, 58, 68, 76];
+const SPREAD = { 'B': 7, 'BB': 4.5, 'BB+': 3.2, 'BBB-': 2.2, 'BBB': 1.6, 'BBB+': 1.2, 'A-': 0.9, 'A': 0.75, 'A+': 0.6, 'AA-': 0.45, 'AA': 0.35 };
+const BUND = 2.6;
+function ratingFromScore(s) { let r = 0; for (let i = 0; i < RATING_TH.length; i++) if (s >= RATING_TH[i]) r = i; return r; }
+
+/* ---------- Reformas estruturais ---------- */
+const REFORMS = [
+  { id: 'justica', name: 'Reforma da justiça administrativa e fiscal', cap: 20, cost: 0.15, lag: 2, qb: { justica: 18 }, fdi: 4, prod: 0.08, txt: 'Mais juízes, tribunais especializados e prazos máximos. Os processos fiscais e administrativos chegam a demorar anos.', learn: 'A lentidão da justiça é dos fatores que os investidores mais apontam como entrave em Portugal: um contrato vale tanto quanto a rapidez com que pode ser executado.' },
+  { id: 'simplex', name: 'Simplex do licenciamento (balcão único)', cap: 15, cost: 0.05, lag: 1, qb: { burocracia: 12 }, fdi: 3, prod: 0.06, txt: 'Licenciamento urbanístico e industrial com prazos e deferimento tácito.', learn: 'O deferimento tácito significa que, se o Estado não responde no prazo, o pedido considera-se aprovado. Reduz custos de contexto para as empresas.' },
+  { id: 'digital', name: 'Administração Pública digital com IA', cap: 15, cost: 0.25, lag: 2, qb: { burocracia: 8, saude: 2, justica: 3 }, prod: 0.05, txt: 'Interoperabilidade de dados, assistentes digitais nos serviços e automação de processos.', learn: 'A digitalização permite fazer mais com o mesmo número de funcionários: a produtividade do setor público também conta para o PIB.' },
+  { id: 'aeroporto', name: 'Novo aeroporto Luís de Camões', cap: 15, cost: 0.1, lag: 4, qb: { infra: 8, ambiente: -3 }, prod: 0.12, fdi: 2, txt: 'Avançar com o novo aeroporto de Lisboa no Campo de Tiro de Alcochete (concessão com a ANA).', learn: 'Grandes infraestruturas têm custos imediatos e benefícios só anos depois. É por isso que muitas vezes passam de governo em governo.' },
+  { id: 'tgv', name: 'Alta velocidade Lisboa–Porto', cap: 15, cost: 0.8, dur: 6, lag: 4, qb: { infra: 10, ambiente: 2 }, prod: 0.1, txt: 'Linha de alta velocidade com financiamento europeu (CEF) e parceria público-privada.', learn: 'Parte do custo é coberto por fundos europeus, mas a componente nacional pesa no défice durante a construção.' },
+  { id: 'habpub', name: 'Programa nacional de habitação pública (+40 mil casas)', cap: 15, cost: 1.0, dur: 6, lag: 2, qb: { habitacao: 10 }, house: -1.5, txt: 'Construção e reabilitação de habitação a custos controlados pelo Estado e autarquias.', learn: 'Portugal tem cerca de 2% de habitação pública, contra 15–30% em países como Países Baixos ou Áustria.' },
+  { id: 'ivaconst', name: 'IVA a 6% na construção de habitação', cap: 10, ivaConst: 0.35, lag: 1, qb: { habitacao: 4 }, house: -0.8, txt: 'Taxa reduzida de IVA em obras de construção e reabilitação de habitação.', learn: 'Medida presente na estratégia «Construir Portugal». Perde-se receita para estimular oferta de casas — se a poupança chegar ao preço final.' },
+  { id: 'rendas', name: 'Liberalizar arrendamento + seguro de rendas', cap: 15, lag: 1, qb: { habitacao: 4 }, house: -0.5, appr: -2, rel: { IL: 0.2, AD: 0.1, PS: -0.2, L: -0.3, BE: -0.3, PCP: -0.3 }, excl: 'tetorendas', txt: 'Despejos mais rápidos por incumprimento e seguro público de rendas para atrair senhorios.', learn: 'A lógica: se arrendar for menos arriscado, mais casas vão para o mercado. O risco: menos proteção para inquilinos vulneráveis.' },
+  { id: 'tetorendas', name: 'Tetos às rendas em zonas de pressão', cap: 15, lag: 0, qb: { habitacao: 3 }, house: -1.0, fdi: -4, appr: 3, rel: { IL: -0.4, AD: -0.2, L: 0.3, BE: 0.3, PCP: 0.3, PS: 0.1 }, excl: 'rendas', txt: 'Limites máximos às rendas de novos contratos em concelhos sob pressão.', learn: 'Controlo de rendas alivia quem já arrenda, mas a maioria dos economistas alerta que reduz a oferta e a manutenção das casas a prazo.' },
+  { id: 'idade67', name: 'Idade da reforma: acelerar para 67 anos', cap: 30, lag: 0, appr: -5, pensMult: 0.975, rel: { IL: 0.2, PS: -0.3, PCP: -0.4, BE: -0.4, CH: -0.3 }, txt: 'Antecipar a subida da idade legal (hoje 66 anos e 9 meses, ligada à esperança de vida).', learn: 'Em Portugal a idade da reforma já sobe automaticamente com a esperança média de vida. Acelerar poupa despesa mas é das medidas mais impopulares.' },
+  { id: 'plafonamento', name: 'Plafonamento da Segurança Social (pilar de capitalização)', cap: 30, cost: 0.4, dur: 10, lag: 0, appr: -2, pensMult: 0.995, rel: { IL: 0.4, AD: 0.1, PS: -0.3, PCP: -0.4, BE: -0.4, L: -0.3 }, txt: 'Acima de um teto salarial, parte das contribuições vai para contas individuais.', learn: 'O custo de transição: as pensões atuais continuam a ser pagas, mas parte das contribuições deixa de entrar no sistema de repartição.' },
+  { id: 'semana4', name: 'Semana de 4 dias na Função Pública', cap: 20, cost: 0.3, lag: 0, appr: 3, qb: { saude: -3, educacao: -1 }, rel: { L: 0.3, BE: 0.2, PCP: 0.1, IL: -0.3 }, txt: 'Generalizar a semana de 32–35 horas em 4 dias nos serviços públicos.', learn: 'Pilotos mostram ganhos de bem-estar; em serviços contínuos (hospitais) obriga a contratar mais pessoas para manter a cobertura.' },
+  { id: 'revdespesa', name: 'Revisão da despesa (spending review)', cap: 20, lag: 0, appr: -2, outrosMult: 0.95, qb: { burocracia: 3 }, rel: { IL: 0.3, PCP: -0.2, BE: -0.2 }, txt: 'Avaliar programa a programa e cortar 5% nas outras despesas correntes.', learn: 'Cortes "cegos" costumam voltar; uma revisão de despesa bem feita identifica o que não funciona.' },
+  { id: 'evasao', name: 'Combate à fraude e evasão fiscal (AT + IA)', cap: 10, cost: 0.05, lag: 1, evasao: true, txt: 'Cruzamento de dados com IA, faturação eletrónica obrigatória B2B, reforço inspetivo.', learn: 'O e-fatura foi um caso de sucesso europeu: aumentou a receita de IVA sem subir taxas.' },
+  { id: 'integracao', name: 'Plano de integração de imigrantes', cap: 10, cost: 0.15, lag: 1, qb: { integracao: 12 }, prod: 0.04, rel: { PS: 0.1, L: 0.2, CH: -0.2 }, txt: 'Português para todos, reconhecimento de diplomas, mediadores e habitação temporária.', learn: 'Imigrantes bem integrados trabalham em funções mais qualificadas, pagam mais impostos e contribuições.' },
+  { id: 'vistos', name: 'Vistos de trabalho por quotas setoriais', cap: 10, lag: 0, vistos: true, qb: { integracao: 5 }, prod: 0.04, rel: { CH: 0.1, AD: 0.1 }, txt: 'Entrada ligada a contratos e setores com falta de mão de obra (agricultura, construção, turismo, saúde).', learn: 'Desde 2024 acabou a «manifestação de interesse». A imigração passou a exigir visto prévio.' },
+  { id: 'usf', name: 'USF modelo C e parcerias na saúde', cap: 20, cost: 0.1, lag: 1, qb: { saude: 8 }, rel: { IL: 0.3, AD: 0.1, PS: -0.1, PCP: -0.3, BE: -0.3 }, txt: 'Unidades de saúde familiar geridas por equipas ou privados, pagas por resultados.', learn: 'Cerca de 1,5 milhões de utentes não têm médico de família. As USF modelo C são a aposta para cobrir essas pessoas.' },
+  { id: 'ensino', name: 'Reforma curricular e carreira docente', cap: 15, cost: 0.2, lag: 3, qb: { educacao: 8 }, prod: 0.08, txt: 'Atrair professores (falta grave em Lisboa e Algarve), avaliação e autonomia das escolas.', learn: 'A qualidade do ensino é dos maiores motores do crescimento de longo prazo, mas só se vê ao fim de uma geração.' },
+  { id: 'ciencia', name: 'Pacto para a ciência: 3% do PIB em I&D', cap: 10, cost: 0.6, lag: 3, qb: { ciencia: 15 }, prod: 0.1, txt: 'Mais financiamento FCT, carreira científica e incentivos à I&D empresarial (SIFIDE).', learn: 'Portugal investe ~1,7% do PIB em I&D; a meta europeia é 3%.' },
+  { id: 'tap', name: 'Privatização da TAP', cap: 15, lag: 0, once: 1.2, appr: -1, rel: { IL: 0.3, AD: 0.2, PCP: -0.3, BE: -0.3 }, txt: 'Vender a maioria do capital da TAP a um grupo aéreo europeu.', learn: 'O Estado injetou 3,2 mil milhões na TAP em 2020–21. A venda devolve parte, mas perde-se controlo estratégico do hub de Lisboa.' },
+  { id: 'laboral', name: 'Reforma laboral (flexibilizar contratação e despedimento)', cap: 25, lag: 1, prod: 0.1, fdi: 4, appr: -3, unempFx: -0.3, rel: { IL: 0.3, AD: 0.15, CH: -0.1, PS: -0.3, PCP: -0.4, BE: -0.4, L: -0.3 }, txt: 'Menos burocracia nos despedimentos, banco de horas individual, fim de algumas restrições ao outsourcing.', learn: 'Os defensores dizem que contratos mais flexíveis reduzem a precariedade (as empresas deixam de recorrer a contratos a prazo). Os críticos dizem que reduz a proteção e os salários. Em 2025–26 houve greve geral contra o pacote «Trabalho XXI».' },
+  { id: 'creche', name: 'Creche gratuita universal (0–3 anos)', cap: 10, cost: 0.35, lag: 1, appr: 3, lfBonus: 0.015, qb: { educacao: 2 }, rel: { PS: 0.15, L: 0.15, BE: 0.1, PCP: 0.1 }, txt: 'Alargar a todas as famílias a creche gratuita, com mais vagas na rede pública e social.', learn: 'Creches gratuitas aumentam a participação das mulheres no mercado de trabalho e podem ajudar a natalidade — Portugal tem uma das taxas de fecundidade mais baixas da Europa (≈1,4 filhos por mulher).' },
+  { id: 'propinas', name: 'Fim das propinas no ensino superior', cap: 10, cost: 0.35, lag: 0, appr: 2, qb: { ciencia: 2 }, rel: { PCP: 0.2, BE: 0.2, L: 0.15, IL: -0.2 }, txt: 'Ensino superior público gratuito nas licenciaturas.', learn: 'As propinas máximas rondam os 700 € por ano. Os críticos dizem que é um subsídio a famílias de classe média-alta, que estão sobre-representadas nas universidades.' },
+  { id: 'passe', name: 'Passe ferroviário nacional a 20 €/mês', cap: 10, cost: 0.15, lag: 0, appr: 2, qb: { ambiente: 3 }, rel: { L: 0.2, PAN: 0.2 }, txt: 'Um passe único para todos os comboios regionais e intercidades.', learn: 'O passe ferroviário verde foi lançado em 2024. Funciona melhor quando há comboios suficientes — a CP tem falta de material circulante.' },
+  { id: 'portagens', name: 'Fim das portagens nas ex-SCUT', cap: 10, cost: 0.2, lag: 0, appr: 2, qb: { infra: 1 }, rel: { CH: 0.1, PS: 0.1 }, txt: 'Eliminar as portagens nas autoestradas do interior e do Algarve.', learn: 'As SCUT («sem custos para o utilizador») foram PPP dos anos 2000. Introduziram-se portagens na crise de 2011. A sua abolição foi aprovada em 2024.' },
+  { id: 'hidrogenio', name: 'Plano nacional de renováveis e armazenamento', cap: 15, cost: 0.4, dur: 6, lag: 3, prod: 0.06, qb: { ambiente: 8, infra: 4 }, oilShield: true, rel: { L: 0.2, PAN: 0.2, IL: -0.05 }, txt: 'Eólicas offshore, solar, baterias e interligações à Europa.', learn: 'Portugal já produz mais de 70% da eletricidade com renováveis. Reduzir a dependência do petróleo e gás importados protege a economia de choques como guerras no Médio Oriente.' },
+  { id: 'fomento', name: 'Banco de fomento com mais capital', cap: 10, cost: 0.1, lag: 2, prod: 0.05, fdi: 2, txt: 'Reforçar o Banco Português de Fomento para financiar PME exportadoras e startups.', learn: 'As empresas portuguesas são muito pequenas e dependem de crédito bancário. Bancos de fomento (como o KfW alemão) dão financiamento de longo prazo.' },
+  { id: 'circulos', name: 'Reforma eleitoral: círculo nacional de compensação', cap: 20, lag: 0, appr: 1, rel: { IL: 0.2, L: 0.2, PAN: 0.2, BE: 0.2, PS: -0.1, AD: -0.1 }, txt: 'Criar um círculo nacional para aproveitar votos «perdidos» nos círculos pequenos.', learn: 'Com o método de Hondt, os votos em partidos pequenos em distritos que elegem 2 ou 3 deputados não elegem ninguém. Os Açores já têm um círculo de compensação.' },
+  { id: 'servmilitar', name: 'Serviço cívico/militar voluntário com incentivos', cap: 10, cost: 0.1, lag: 1, qb: { defesa: 6, seguranca: 1 }, rel: { CH: 0.2, AD: 0.1, BE: -0.1 }, txt: 'Incentivos (propinas, habitação) para jovens que façam um ano nas Forças Armadas ou na proteção civil.', learn: 'As Forças Armadas portuguesas têm grande falta de efetivos. O serviço militar obrigatório acabou em 2004.' },
+  { id: 'irsauto', name: 'IRS simplificado: menos deduções, taxas mais baixas', cap: 20, lag: 1, appr: 1, qb: { burocracia: 4 }, irsSimpl: true, rel: { IL: 0.3, PS: -0.1 }, txt: 'Acabar com a maioria das deduções à coleta e usar a receita para baixar as taxas.', learn: 'As deduções (saúde, educação, habitação) beneficiam mais quem paga mais IRS e complicam o sistema. Um sistema simples com menos exceções é mais fácil de fiscalizar.' },
+  { id: 'regionalizacao', name: 'Regionalização (referendo)', cap: 35, cost: 0.2, lag: 2, qb: { burocracia: 5 }, appr: 0, rel: { PS: 0.2, CH: -0.3, IL: -0.2 }, txt: 'Criar regiões administrativas, previstas na Constituição desde 1976.', learn: 'Foi rejeitada em referendo em 1998. Os defensores dizem que aproxima decisões; os críticos temem mais despesa e burocracia.' }
+];
+
+function reformFx(S) {
+  const fx = { cost: 0, prod: 0, qb: {}, fdi: 0, house: 0, evasao: false, vistos: false, ivaConst: 0, unemp: 0, lf: 0, oilShield: false };
+  const y = S.year;
+  for (const r of REFORMS) {
+    const a = S.reforms[r.id]; if (a === undefined) continue;
+    const age = y - a;
+    if (r.cost && (!r.dur || age < r.dur)) fx.cost += r.cost;
+    if (r.ivaConst) fx.ivaConst += r.ivaConst;
+    if (age >= r.lag) {
+      fx.prod += r.prod || 0; fx.fdi += r.fdi || 0; fx.house += r.house || 0;
+      if (r.qb) for (const k in r.qb) fx.qb[k] = (fx.qb[k] || 0) + r.qb[k];
+      if (r.evasao) fx.evasao = true; if (r.vistos) fx.vistos = true; if (r.oilShield) fx.oilShield = true; if (r.irsSimpl) fx.irsSimpl = true;
+      fx.unemp += r.unempFx || 0; fx.lf += r.lfBonus || 0;
+    }
+  }
+  return fx;
+}
+
+function calcFDI(S, P, RF) {
+  const q = S.q;
+  return clamp(50 + 2.5 * (21 - P.irc) + 0.3 * (q.burocracia - 45) + 0.3 * (q.justica - 45) + 0.2 * (q.infra - 55)
+    + (P.ifici ? 4 : 0) + (P.golden ? 2 : 0) + 2 * (S.e.rating - 8) + RF.fdi + S.shock.fdi + S.fdiBonus + 0.08 * (S.approval - 40)
+    - 0.3 * Math.max(0, P.tsuE - 23.75) * 4 - 3 * TX(P).fortuna - (TX(P).heranca > 0 ? 1 + TX(P).heranca / 20 : 0) - (TX(P).windfall ? 2 : 0) - 0.15 * (TX(P).capital - 28) - (AUTO(S) ? 35 : CS(S).captura / 4), 0, 100);
+}
+
+/* ---------- Receitas e despesas de um ano ---------- */
+function fiscal(S, P, c) {
+  const K = S.K, RF = c.RF;
+  const ev = RF.evasao ? 1.02 : 1;
+  const irs = Math.max(0, K.irs * irsRaw(P, c.W, P.smn) * (c.emp / K.emp0) * ev * (RF.irsSimpl ? 1.05 : 1) - (P.irs.jovem ? 0.65 * c.W : 0));
+  const eff = ivaEff(P);
+  const C = 0.63 * c.gdp * (1 - 0.006 * (eff - EFF0));
+  const iva = Math.max(0, K.iva * eff / 100 * C * ev - RF.ivaConst * c.gdp / 320);
+  const irc = K.irc * P.irc / 100 * c.gdp * (1 + 0.025 * (19 - P.irc)) * (1 + 0.03 * (c.g - 2)) * (1 + 0.003 * (c.fdi - 55));
+  const ss = K.ss * (P.tsuE + P.tsuT) / 100 * c.emp * c.avgWage * 14 / 1000;
+  const isp = K.isp * P.isp / 100 * c.gdp * (1 - 0.15 * (P.isp / 100 - 1));
+  const pat = K.pat * P.pat / 100 * c.gdp * Math.sqrt(c.houseIdx) * (P.golden ? 1.03 : 1);
+  const outImp = 0.0165 * c.gdp;
+  const prr = c.year <= 2026 ? 3.0 : 0.6;
+  const outras = K.outShare * c.gdp + prr - (c.auto ? 0.015 * c.gdp : 0);
+  const T = TX(P), gs = c.gdp / 320;
+  const capRev = (r) => 2.5 * (r / 28) * (1 - 0.02 * (r - 28));
+  const novos = (T.heranca / 10 * 0.3 + T.fortuna * 0.25 * Math.max(0, 1 - 0.15 * T.fortuna) + T.carbono * 0.03 * Math.max(0, 1 - 0.002 * T.carbono)
+    + T.turistica * 0.08 + (T.windfall ? 0.3 : 0) + capRev(T.capital) - capRev(28)) * gs;
+  const R = { irs, iva, irc, ss, isp, pat, outImp, outras, novos };
+  const D = Object.assign({
+    salarios: c.N * c.costFP / 1000,
+    pensoes: c.pens,
+    desemprego: c.u / 100 * c.lf * 0.5 * 7.0 * (c.avgWage / 1650)
+  }, P.spend);
+  D.spendAima = P.aima + P.integra;
+  D.juros = c.debtPrev * c.avgRate / 100;
+  D.reformas = RF.cost;
+  D.extra = c.extra;
+  const rev = sum(R), exp = sum(D);
+  return { R, D, rev, exp, saldo: rev - exp, primary: rev - exp + D.juros };
+}
+
+/* ---------- Simulação de um ano ---------- */
+function simulate(S, P, det) {
+  const e = S.e, q = S.q, sh = S.shock, y = S.year, RF = reformFx(S), Pp = S.Pprev;
+  const noise = (s) => det ? 0 : gauss(s);
+  const top = P.irs.rates[8];
+  // demografia
+  const attract = clamp(0.75 + 0.08 * e.g + (q.integracao - 40) / 250, 0.4, 1.4);
+  const netImm = Math.max(0, IMM_BASE[P.imm] * attract * (RF.vistos ? 1.05 : 1) * (AUTO(S) ? 0.35 : 1) + sh.imm);
+  const housingStress = clamp((45 - q.habitacao) / 45, -0.6, 1);
+  const emig = 0.045 * (1 + 0.35 * housingStress) * (1 + 0.04 * TX(P).fortuna) * (AUTO(S) ? 1.6 + CS(S).repressao / 100 : 1 + CS(S).captura / 200) * (P.irs.jovem ? 0.9 : 1) * (1 + 0.015 * Math.max(0, top - 48)) * (1 + 0.05 * Math.max(0, e.u - 7)) + sh.emig;
+  const natural = -0.035;
+  const pop = e.pop + natural + netImm - emig;
+  const foreign = Math.max(0.3, e.foreign + netImm * 0.85 - 0.04);
+  const lfDelta = netImm * 0.72 - emig * 0.85 - 0.012;
+  const lf = e.lf + lfDelta, lfG = lfDelta / e.lf * 100;
+  const N = e.N * (1 + P.fpHead / 100);
+  const costFP = e.costFP * (1 + P.fpPay / 100 + 0.006);
+  const pens = e.pens * (1 + P.pensUpd / 100) * 1.012;
+  const fdi = calcFDI(S, P, RF);
+  const W0 = e.avgWage / 1650;
+  const Wd = S.world || WORLD0, T = TX(P);
+  const newRate = BUND + 0.8 * (Wd.ecb - 2.0) + SPREAD[RATINGS[e.rating]] + (AUTO(S) ? 1.5 : CS(S).captura / 60) + 0.15 * Math.max(0, -e.saldoPct - 3) + sh.rates;
+  const avgRate = e.avgRate + 0.14 * (newRate - e.avgRate);
+  const base = { auto: AUTO(S), W: W0, emp: e.emp, u: e.u, lf: e.lf, avgWage: e.avgWage, N, costFP, pens, debtPrev: e.debt, avgRate, year: y, houseIdx: e.houseIdx, g: e.g, fdi, extra: sh.spend, RF };
+  const gT = e.gdp * 1.042; // PIB de tendência (nominal) para medir a política estrutural
+  const f1 = fiscal(S, P, Object.assign({}, base, { gdp: gT, W: W0 * 1.04, avgWage: e.avgWage * 1.04 }));
+  const pb1 = f1.primary / gT * 100;
+  const impulse = clamp(e.pbsPrev - pb1, -5, 6);
+  const smnRatio = P.smn / e.medianWage;
+  const invPct = P.spend.investimento / e.gdp * 100;
+  const comp = {
+    'Tendência de base': 1.3,
+    'Força de trabalho (demografia e imigração)': 0.65 * lfG,
+    'Produtividade (educação, ciência, infraestruturas, Estado)': 0.3 * (q.educacao - 60) / 40 + 0.3 * (q.ciencia - 50) / 50 + 0.35 * (q.infra - 55) / 45 + 0.35 * (q.burocracia - 45) / 55 + 0.25 * (q.justica - 45) / 55 + RF.prod + S.prodBonus,
+    'Política orçamental (impulso à procura)': 0.45 * impulse * clamp((e.u - 3) / 3.5, 0.15, 1.2),
+    'Investimento público': 0.25 * (invPct - 2.5),
+    'Impostos sobre empresas e trabalho': -0.07 * (P.irc - 19) - 0.06 * (P.tsuE - 23.75) - 0.03 * Math.max(0, top - 48),
+    'Impostos sobre capital, riqueza e consumo': -0.04 * T.fortuna - 0.01 * T.heranca / 10 - 0.002 * T.carbono - 0.03 * T.turistica - 0.008 * (T.capital - 28) - (T.windfall ? 0.05 : 0),
+    'Investimento estrangeiro (IDE)': 0.45 * (fdi - 55) / 45,
+    'Salário mínimo vs. produtividade': -6 * Math.max(0, smnRatio - 0.9),
+    'Juros e financiamento': -0.4 * Math.max(0, newRate - 3.3),
+    'Confiança e estabilidade política': 0.012 * (S.approval - 40) - 0.2 * Math.max(0, -e.saldoPct - 4),
+    'Economia europeia, petróleo e BCE': 0.35 * (Wd.euroG - 1.1) - 0.008 * (Wd.oil - 70) * (RF.oilShield ? 0.5 : 1) - 0.25 * (Wd.ecb - 2.0),
+    'Choques e acontecimentos': sh.growth + noise(0.35),
+    'Instituições e Estado de direito': AUTO(S) ? -0.6 - 0.005 * CS(S).repressao - 0.12 * CS(S).sancoes : -0.012 * CS(S).captura
+  };
+  const g = sum(comp);
+  const smnG = (P.smn / Pp.smn - 1) * 100;
+  let infl = 2.0 + 0.3 * (g - 2) + 0.55 * (ivaEff(P) - ivaEff(Pp)) + 0.02 * (P.isp - Pp.isp) + 0.04 * Math.max(0, smnG - 5)
+    + 0.1 * Math.max(0, -pb1 - 3) + 0.5 * Math.max(0, 5 - e.u) + 0.018 * (Wd.oil - 70) - 0.3 * (Wd.ecb - 2.0) + 0.5 * (Wd.euInfl - 2.0) + 0.006 * T.carbono + sh.infl + noise(0.3);
+  infl = clamp(infl, -1.5, 15);
+  const gdp = e.gdp * (1 + g / 100) * (1 + infl / 100);
+  let u = e.u + 0.15 * (6.2 - e.u) - 0.4 * (g - 1.9) + 4 * Math.max(0, smnRatio - 0.9) + 0.08 * (P.tsuE - 23.75) - 0.12 * P.fpHead
+    + (P.imm === 'aberta' && q.integracao < 45 ? 0.25 : 0) + RF.unemp * 0.3 + sh.unemp + noise(0.15);
+  u = clamp(u, 2.5, 30);
+  const emp = lf * (1 - u / 100);
+  const prodG = g - lfG * 0.8;
+  const wg = infl + 0.7 * prodG + 0.25 * (6.5 - u) + 0.08 * smnG;
+  const avgWage = e.avgWage * (1 + wg / 100);
+  const medianWage = e.medianWage * (1 + (wg + 0.1 * smnG) / 100);
+  const rHab = (P.spend.habitacao / e.priceIdx) / (BASE_SPEND.habitacao / 1.022);
+  const affPrev = (e.avgWage / e.houseIdx) / (1592 / 1);
+  const hp = infl + 5.5 - 12 * (1 / affPrev - 1) - 1.5 * (Wd.ecb - 2.0) - 0.15 * T.fortuna + 35 * (netImm - 0.11) + (P.golden ? 2.5 : 0) - 5 * (rHab - 1) + RF.house + sh.house + noise(1);
+  const houseIdx = e.houseIdx * (1 + hp / 100);
+  const W = avgWage / 1650;
+  const f = fiscal(S, P, Object.assign({}, base, { gdp, W, emp, u, lf, avgWage, houseIdx, g, fdi }));
+  const debt = e.debt - f.saldo + 0.008 * gdp;
+  return {
+    g, infl, gdp, u, lf, emp, avgWage, medianWage, wg, pop, foreign, netImm, emig, N, costFP, pens, fdi, houseIdx, hp,
+    newRate, avgRate, debt, debtRatio: debt / gdp * 100, f, saldoPct: f.saldo / gdp * 100, pb: f.primary / gdp * 100, comp, lfG, impulse, RF,
+    pbs: pb1, revPct: f.rev / gdp * 100, expPct: f.exp / gdp * 100, nato: (P.spend.defesa + 1.9 * costFP / 39.68) / gdp * 100
+  };
+}
+
+/* ---------- Novo jogo e calibração ---------- */
+function newState(cfg) {
+  const S = {
+    v: 1, cfg, year: 2026, phase: 'events', evQueue: [], evIdx: 0, mandate: 1, yearInMandate: 1, oeFails: 0, tab: 'painel',
+    P: baseP(), Pprev: prevP2025(), Pdraft: null,
+    e: { gdp: 306.8, g: 1.9, infl: 2.3, u: 6.4, pop: 11.424, foreign: 1.598, lf: 5.62, emp: 5.62 * 0.936, avgWage: 1592, medianWage: 1100, N: 760, costFP: 38.6, pens: 32.78, debt: 275.2, avgRate: 1.93, rating: 8, houseIdx: 1, fdi: 59, priceIdx: 1, pbPrev: 2.3, pbsPrev: 2.3, netImm: 0.11, emig: 0.05, saldoPct: 0.7, debtRatio: 89.7, irsTyp: 0, pdeYears: 0, ratingScore: 58 },
+    q: { saude: 50, educacao: 60, ciencia: 50, seguranca: 70, justica: 45, habitacao: 30, infra: 55, ambiente: 55, integracao: 40, burocracia: 45, defesa: 50 },
+    qBonus: {}, prodBonus: 0, fdiBonus: 0,
+    world: Object.assign({}, WORLD0), const: defConst(), approval: 42, capital: 60, reforms: {}, rel: {}, concess: {}, flags: {}, usedEv: [],
+    shock: zeroShock(), history: [], news: [], lastReport: null, lastVote: null, seats: {}, over: null
+  };
+  PARTIES.forEach(p => S.rel[p.id] = 0);
+  calibrate(S);
+  S.e.irsTyp = irsTypicalRate(S.Pprev, S.e.avgWage / 1650);
+  S.history.push({ y: 2025, g: 1.9, infl: 2.3, u: 6.4, saldo: 0.7, debt: 89.7, appr: 42, pop: 11.42, foreign: 1.6, gdp: 306.8, rev: 43.5, exp: 42.8, rating: 'A+' });
+  return S;
+}
+const WORLD0 = { ecb: 2.0, oil: 70, euroG: 1.1, euInfl: 2.0, tension: 0 };
+function zeroShock() { return { growth: 0, infl: 0, unemp: 0, spend: 0, rates: 0, house: 0, fdi: 0, imm: 0, emig: 0 }; }
+
+function calibrate(S) {
+  const P = S.P;
+  S.K = { irs: 1, iva: 1, irc: 1, ss: 1, isp: 1, pat: 1, outShare: 0, emp0: 5.62 * 0.94 };
+  const gdp = 320, W = 1, emp = S.K.emp0;
+  S.K.irs = (19.5 + 0.65) / irsRaw(P, W, P.smn);
+  S.K.iva = 25.5 / (ivaEff(P) / 100 * 0.63 * gdp);
+  S.K.irc = 8.5 / (0.19 * gdp * (1 + 0.003 * 4));
+  S.K.ss = 31.5 / ((P.tsuE + P.tsuT) / 100 * emp * 1650 * 14 / 1000);
+  S.K.isp = 8 / gdp;
+  S.K.pat = 5 / (gdp * Math.sqrt(1.077));
+  const taxes = 19.5 + 25.5 + 8.5 + 31.5 + 8 + 5 + 0.0165 * gdp;
+  const revT = 0.435 * gdp;
+  S.K.outShare = (revT - taxes - 3.0) / gdp;
+  const c = { gdp, W, emp, u: 6.0, lf: 5.65, avgWage: 1650, N: 767.6, costFP: 39.68, pens: 34, debtPrev: 275.2, avgRate: 2.11, year: 2026, houseIdx: 1.077, g: 2.0, fdi: 59, extra: 0, RF: { cost: 0, evasao: false, ivaConst: 0 } };
+  P.spend.outros = 0;
+  const f = fiscal(S, P, c);
+  P.spend.outros = Math.round((f.rev - 0.001 * gdp - f.exp) * 10) / 10;
+  BASE_SPEND.outros = P.spend.outros;
+  S.Pprev.spend.outros = P.spend.outros;
+}
+
+/* ---------- Fecho do ano ---------- */
+function updateQuality(S, P, r) {
+  const e = S.e, q = S.q, RF = r.RF;
+  const popR = r.pop / 11.45;
+  const rr = (k) => (P.spend[k] / e.priceIdx) / (BASE_SPEND[k] / 1.022) / popR;
+  const fpIdx = (r.N / popR) / 767.6;
+  const payReal = (r.costFP / e.priceIdx) / (39.68 / 1.022);
+  const afford = (r.avgWage / r.houseIdx) / (1650 / 1.077);
+  const qb = (k) => (S.qBonus[k] || 0) + (RF.qb[k] || 0);
+  const T = {
+    saude: 50 + 45 * (rr('saude') - 1) + 30 * (fpIdx - 1) + 20 * (payReal - 1),
+    educacao: 60 + 35 * (rr('educacao') - 1) + 30 * (fpIdx - 1) + 20 * (payReal - 1),
+    ciencia: 50 + 50 * (rr('ciencia') - 1),
+    seguranca: 70 + 35 * (rr('seguranca') - 1) + 15 * (fpIdx - 1) - (q.integracao < 35 ? 4 : 0),
+    justica: 45 + 10 * (fpIdx - 1) + 10 * (rr('seguranca') - 1),
+    habitacao: 30 + 70 * (afford - 1) + 12 * (rr('habitacao') - 1),
+    infra: 55 + 35 * (rr('investimento') - 1),
+    ambiente: 55 + 30 * (rr('cultura') - 1) + 0.06 * TX(P).carbono,
+    integracao: 40 + 25 * (P.aima / 0.15 - 1) + 25 * (P.integra / 0.10 - 1) - 120 * (r.netImm - 0.13),
+    burocracia: 45 + 5 * (rr('outros') - 1),
+    defesa: 50 + 25 * (r.nato - 2)
+  };
+  const old = deep(q);
+  for (const k in T) q[k] = clamp(q[k] + 0.35 * (T[k] + qb(k) - q[k]), 0, 100);
+  return old;
+}
+
+function closeYear(S) {
+  const P = S.P, e = S.e;
+  const r = simulate(S, P, false);
+  const prev = deep(e), prevAppr = S.approval;
+  const oldQ = updateQuality(S, P, r);
+  e.priceIdx *= 1 + r.infl / 100;
+  Object.assign(e, { gdp: r.gdp, g: r.g, infl: r.infl, u: r.u, lf: r.lf, emp: r.emp, avgWage: r.avgWage, medianWage: r.medianWage, pop: r.pop, foreign: r.foreign, N: r.N, costFP: r.costFP, pens: r.pens, debt: r.debt, avgRate: r.avgRate, newRate: r.newRate, houseIdx: r.houseIdx, fdi: r.fdi, pbPrev: r.pb, pbsPrev: r.pbs, netImm: r.netImm, emig: r.emig, saldoPct: r.saldoPct, debtRatio: r.debtRatio, nato: r.nato });
+  // regras europeias
+  if (r.saldoPct < -3) e.pdeYears++; else e.pdeYears = 0;
+  // rating (no máximo um degrau por ano)
+  let score = 72 - 0.55 * (r.debtRatio - 60) + 5 * r.saldoPct + 1.5 * (r.g - 1.5) - (e.pdeYears ? 8 : 0) + (CS(S).adopted.travao ? 4 : 0) - CS(S).captura / 5;
+  if (AUTO(S)) score = Math.min(score - 15, 24);
+  e.ratingScore = score;
+  const target = ratingFromScore(score);
+  const oldRating = e.rating;
+  if (target > e.rating) e.rating++; else if (target < e.rating) e.rating--;
+  // aprovação
+  const irsTyp = irsTypicalRate(P, r.avgWage / 1650);
+  let dq = 0; for (const k in S.q) dq += S.q[k] - oldQ[k];
+  const realW = r.wg - r.infl;
+  const parts = {
+    'Salários reais': 0.9 * (realW - 1),
+    'Desemprego': -1.5 * (r.u - prev.u),
+    'Inflação': -1.0 * Math.max(0, r.infl - 3),
+    'Serviços públicos': 0.15 * dq,
+    'Impostos sentidos (IRS/IVA/ISP)': -2 * (irsTyp - e.irsTyp) - 1.2 * (P.ivaN - S.Pprev.ivaN) - 0.05 * (P.isp - S.Pprev.isp),
+    'Novos impostos': -0.02 * TX(P).carbono - 0.15 * TX(P).turistica + 0.3 * Math.min(1, TX(P).fortuna) - 0.05 * Math.max(0, TX(P).capital - 28),
+    'Pensões': 0.6 * (P.pensUpd - r.infl),
+    'Função pública': 0.3 * (P.fpPay - r.infl),
+    'Imigração': P.imm === 'aberta' ? (S.q.integracao < 50 ? -2 : -0.5) : P.imm === 'fechada' ? -1 : P.imm === 'restritiva' ? 0.3 : 0,
+    'Habitação': 0.08 * (S.q.habitacao - oldQ.habitacao) * 3 - (r.hp > 8 ? 1 : 0),
+    'Crescimento económico': 0.5 * (r.g - 2),
+    'Contas públicas e credibilidade': -1.2 * Math.max(0, -r.saldoPct - 3) - (target < oldRating ? 2 : 0),
+    'Deriva autoritária': AUTO(S) ? -2 - CS(S).repressao / 25 : -0.06 * CS(S).captura,
+    'Desgaste governativo': -1.0 + 0.1 * (40 - S.approval)
+  };
+  for (const k in parts) parts[k] = clamp(parts[k], -6, 6);
+  S.approval = clamp(S.approval + clamp(sum(parts), -10, 10), 3, 85);
+  e.irsTyp = irsTyp;
+  const C = CS(S);
+  if (AUTO(S)) {
+    C.sancoes = Math.min(5, C.sancoes + 0.3 + C.repressao / 200);
+    C.estab = clamp(25 + 0.3 * S.approval + 0.4 * C.repressao + 0.3 * (100 - C.militar) + 1.5 * (r.g - 1) - 1.5 * Math.max(0, r.u - prev.u) - 1.5 * C.sancoes, 0, 100);
+  }
+  S.capital = clamp(S.capital + 8 + (S.approval - 35) / 3, 0, 100);
+  const rep = {
+    year: S.year, r, prev, oldQ, newQ: deep(S.q), apprParts: parts, prevAppr, appr: S.approval,
+    rating: RATINGS[e.rating], oldRating: RATINGS[oldRating], news: makeNews(S, r, prev, oldRating)
+  };
+  S.history.push({ y: S.year, g: r.g, infl: r.infl, u: r.u, saldo: r.saldoPct, debt: r.debtRatio, appr: S.approval, pop: r.pop, foreign: r.foreign, gdp: r.gdp, rev: r.revPct, exp: r.expPct, rating: RATINGS[e.rating] });
+  S.news = rep.news.concat(S.news).slice(0, 30);
+  S.lastReport = rep;
+  // fim de jogo por resgate
+  if (r.debtRatio > 140 || (e.rating <= 1 && r.saldoPct < -6)) S.over = { kind: 'troika' };
+  // conjuntura mundial: reverte lentamente para a média, com ruído
+  const Wd = S.world || (S.world = Object.assign({}, WORLD0));
+  rep.world = Object.assign({}, Wd);
+  Wd.oil = clamp(Wd.oil + 0.35 * (72 - Wd.oil) + gauss(7), 35, 200);
+  Wd.euInfl = clamp(Wd.euInfl + 0.4 * (2.0 - Wd.euInfl) + 0.01 * (Wd.oil - 72) - 0.25 * (Wd.ecb - 2.0) + gauss(0.3), -1, 12);
+  const taylor = 2.0 + 1.5 * (Wd.euInfl - 2.0) + 0.5 * (Wd.euroG - 1.2); // regra de Taylor simplificada
+  Wd.ecb = clamp(Wd.ecb + 0.5 * (taylor - Wd.ecb) + gauss(0.1), -0.5, 6);
+  Wd.euroG = clamp(Wd.euroG + 0.45 * (1.2 - Wd.euroG) - 0.2 * (Wd.ecb - 2.0) + gauss(0.35), -6, 4);
+  Wd.tension = Math.max(0, Wd.tension * 0.6);
+  Wd.ecb = Math.round(Wd.ecb * 4) / 4;
+  S.shock = zeroShock();
+  return rep;
+}
+
+function makeNews(S, r, prev, oldRating) {
+  const n = [], y = S.year, e = S.e;
+  const add = (t, tone) => n.push({ y, t, tone });
+  if (r.g > 3) add(`Economia cresce ${fmt(r.g)}% — melhor desempenho da década`, 'good');
+  else if (r.g < 0) add(`Recessão: PIB recua ${fmt(-r.g)}% em ${y}`, 'bad');
+  if (r.u > prev.u + 0.8) add(`Desemprego dispara para ${fmt(r.u)}%`, 'bad');
+  if (r.u < 5.5 && r.u < prev.u) add(`Desemprego cai para ${fmt(r.u)}%, mínimo de vários anos`, 'good');
+  if (r.infl > 4) add(`Inflação de ${fmt(r.infl)}% aperta orçamentos familiares`, 'bad');
+  if (r.saldoPct < -3) add(`Défice de ${fmt(-r.saldoPct)}% do PIB viola as regras europeias — Bruxelas abre procedimento por défice excessivo`, 'bad');
+  else if (r.saldoPct > 0) add(`Contas públicas com excedente de ${fmt(r.saldoPct)}% do PIB`, 'good');
+  if (r.debtRatio < 80 && prev.debtRatio >= 80) add('Dívida pública desce abaixo dos 80% do PIB', 'good');
+  if (r.debtRatio > 100 && prev.debtRatio <= 100) add('Dívida pública volta a ultrapassar 100% do PIB', 'bad');
+  if (e.rating > oldRating) add(`Agências de rating sobem Portugal para ${RATINGS[e.rating]}`, 'good');
+  if (e.rating < oldRating) add(`Rating da República cortado para ${RATINGS[e.rating]}${e.rating <= 2 ? ' (nível «lixo»)' : ''}`, 'bad');
+  if (r.hp > 9) add(`Preço das casas sobe ${fmt(r.hp)}% num ano`, 'bad');
+  if (S.q.saude < 35) add('Urgências em rutura e listas de espera recorde no SNS', 'bad');
+  if (r.emig > 0.07) add(`${Math.round(r.emig * 1000)} mil portugueses emigraram este ano`, 'bad');
+  if (r.netImm > 0.18) add(`Chegada de ${Math.round(r.netImm * 1000)} mil imigrantes pressiona serviços e habitação`, 'neutral');
+  if (!n.length) add(`Ano de ${y} fecha sem grandes sobressaltos: PIB +${fmt(r.g)}%`, 'neutral');
+  return n;
+}
+const fmt = (x, d = 1) => Number(x).toLocaleString('pt-PT', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+/* ---------- Valores por defeito para o próximo Orçamento ---------- */
+function draftDefaults(S) {
+  const P = deep(S.P), y = S.year, e = S.e;
+  const infl = clamp(e.infl, 0, 8);
+  // IRS: escalões atualizados (2027: 3,88% proposto)
+  P.irs.baseLimits = S.P.irs.limits.slice();
+  P.irs.index = y === 2027 ? 3.88 : Math.round((infl + 1.5) * 10) / 10;
+  P.irs.limits = P.irs.baseLimits.map(l => Math.round(l * (1 + P.irs.index / 100)));
+  // IRC: trajetória da Lei 64/2025
+  if (y === 2027 && P.irc === 19) P.irc = 18;
+  if (y === 2028 && P.irc === 18) P.irc = 17;
+  // Salário mínimo: acordo de concertação
+  const smnPath = { 2027: 970, 2028: 1020, 2029: 1100 };
+  P.smn = smnPath[y] && P.smn < smnPath[y] ? smnPath[y] : Math.round(P.smn * (1 + (infl + 1) / 100) / 5) * 5;
+  // Pensões: fórmula legal aproximada
+  P.pensUpd = Math.round((e.g >= 3 ? infl + Math.max(0.5, 0.2 * e.g) : e.g >= 2 ? infl + 0.5 : infl) * 10) / 10;
+  P.fpPay = 2.2; P.fpHead = 0.5;
+  if (!P.tax) P.tax = defTax();
+  // Despesa: política inalterada = manter o peso no PIB (crescimento nominal)
+  const nom = clamp(e.infl + e.g, 0, 10);
+  for (const k in P.spend) P.spend[k] = Math.round(P.spend[k] * (1 + nom / 100) * 10) / 10;
+  if (y === 2027) P.spend.investimento = Math.round((P.spend.investimento - 2.5) * 10) / 10; // fim das subvenções PRR
+  return P;
+}
+
+/* ---------- Parlamento ---------- */
+function playerEcon(S, P, proj) {
+  const revPct = proj ? proj.revPct : 43.5;
+  const s = -0.12 * (revPct - 43.5) + 0.08 * (19 - P.irc) - 0.002 * (P.smn - 920 * Math.pow(1.045, S.year - 2026)) - 0.04 * (P.irs.rates[8] - 48)
+    + (S.reforms.tap !== undefined ? 0.1 : 0) + (S.reforms.plafonamento !== undefined ? 0.2 : 0) + (S.reforms.usf !== undefined ? 0.1 : 0)
+    - (S.reforms.tetorendas !== undefined ? 0.2 : 0) - (S.reforms.semana4 !== undefined ? 0.1 : 0) + 0.1 * (S.cfg.econ || 0) - 0.12 * TX(P).fortuna - 0.008 * TX(P).heranca - (TX(P).windfall ? 0.1 : 0) - 0.01 * (TX(P).capital - 28);
+  return clamp(s, -1, 1);
+}
+function stanceOf(S, p, P, proj) {
+  if (p.id === S.cfg.party) return 'favor';
+  const ec = playerEcon(S, P, proj), im = IMM_OPEN[P.imm];
+  let d = Math.abs(p.econ - ec) + 0.6 * Math.abs(p.imm - im) - S.rel[p.id] - (S.concess[p.id] ? 0.5 : 0);
+  if (proj && proj.saldoPct < -3 && ['PS', 'AD', 'IL'].includes(p.id)) d += 0.4;
+  if (S.approval > 50) d -= 0.15;
+  return d < 0.55 ? 'favor' : d < 1.0 ? 'abst' : 'contra';
+}
+function voteOE(S, P, proj) {
+  const res = { favor: 0, abst: 0, contra: 0, by: {} };
+  for (const p of PARTIES) { const st = stanceOf(S, p, P, proj); res.by[p.id] = st; res[st] += S.seats[p.id] || 0; }
+  if (S.cfg.party === 'NEW') { res.favor += S.seats.NEW; res.by.NEW = 'favor'; }
+  res.pass = res.favor > res.contra;
+  return res;
+}
+function dhondt(shares, seats) {
+  const out = {}; Object.keys(shares).forEach(k => out[k] = 0);
+  for (let i = 0; i < seats; i++) {
+    let best = null, bv = -1;
+    for (const k in shares) { const v = shares[k] / (out[k] + 1); if (v > bv) { bv = v; best = k; } }
+    out[best]++;
+  }
+  return out;
+}
+function initialSeats(cfg) {
+  const seats = {};
+  if (cfg.party !== 'NEW') {
+    PARTIES.forEach(p => seats[p.id] = p.seats);
+    if (cfg.party !== 'AD') { const t = seats.AD; seats.AD = seats[cfg.party]; seats[cfg.party] = t; }
+    return seats;
+  }
+  const mine = { facil: 116, normal: 92, dificil: 72 }[cfg.diff] || 92;
+  const w = {};
+  PARTIES.forEach(p => { const d = Math.abs(p.econ - cfg.econ) + 0.6 * Math.abs(p.imm - cfg.imm); w[p.id] = p.seats * (0.35 + Math.min(1, d)); });
+  Object.assign(seats, dhondt(w, 230 - mine));
+  seats.NEW = mine;
+  return seats;
+}
+function election(S) {
+  const pid = S.cfg.party;
+  const mineShare = clamp(6 + 0.85 * S.approval, 3, 62);
+  const proj = null, P = S.P;
+  const ec = playerEcon(S, P, proj), im = IMM_OPEN[P.imm];
+  const w = {};
+  for (const p of PARTIES) {
+    if (p.id === pid) continue;
+    const d = Math.abs(p.econ - ec) + 0.6 * Math.abs(p.imm - im);
+    let x = p.vote * (1 + 0.5 * (d - 0.6) * (50 - S.approval) / 50);
+    if (p.id === 'CH' && S.e.netImm > 0.15) x *= 1.15;
+    if (['PS', 'L', 'BE', 'PCP'].includes(p.id) && S.e.u > 9) x *= 1.1;
+    if (p.id === 'IL' && S.e.saldoPct < -3) x *= 1.1;
+    w[p.id] = Math.max(0.2, x * (1 + gauss(0.08)));
+  }
+  const tot = sum(w);
+  const shares = {};
+  for (const k in w) shares[k] = w[k] / tot * (100 - mineShare);
+  shares[pid] = mineShare;
+  const C = CS(S);
+  if (C.adopted.voto16) ['L', 'BE', 'PAN'].forEach(k => { if (shares[k]) shares[k] *= 1.1; });
+  const expo = C.adopted.uninominais ? 1.3 : 1.12;
+  const powered = {}; for (const k in shares) powered[k] = Math.pow(shares[k], expo);
+  if (C.nSeatsNext) { C.nSeats = C.nSeatsNext; C.nSeatsNext = 0; }
+  const seats = dhondt(powered, C.nSeats);
+  return { shares, seats };
+}
+function legacyScore(S) {
+  const h = S.history.slice(1);
+  if (!h.length) return { score: 0, grade: '—' };
+  const avg = (k) => h.reduce((a, x) => a + x[k], 0) / h.length;
+  const q = S.q; const qAvg = (q.saude + q.educacao + q.habitacao + q.justica + q.seguranca + q.infra + q.integracao) / 7;
+  let s = 50 + 8 * (avg('g') - 2) + 1.2 * (89.7 - S.e.debtRatio) / 4 - 2.5 * (avg('u') - 6.4) + 0.5 * (qAvg - 50) + 0.25 * (S.approval - 40) + 1.5 * h.length;
+  s = clamp(Math.round(s), 0, 100);
+  const grade = s >= 85 ? 'Estadista histórico' : s >= 70 ? 'Bom primeiro-ministro' : s >= 55 ? 'Governação razoável' : s >= 40 ? 'Mandato esquecível' : 'Desastre governativo';
+  return { score: s, grade, avgG: avg('g'), avgU: avg('u'), qAvg };
+}
+
+if (false) module.exports = { newState, simulate, closeYear, draftDefaults, voteOE, election, legacyScore, PARTIES, irsTypicalRate, irsRaw, baseP, RATINGS, initialSeats, deep };
+
+/* ---------- Acontecimentos (um por trimestre) ----------
+   fx: growth, infl, unemp (p.p.), spend (mM€ pontual este ano), rev (receita pontual), rates (p.p. juros novos),
+   approval, capital, q {k:+x imediato}, qb {k:+x permanente}, perm {envelope: +mM€ permanente}, rel {partido:+x},
+   prod, fdi, house, imm, emig, setP(fn sobre P) */
+const LEFT = ['PS', 'L', 'BE', 'PCP', 'PAN'];
+const relAll = (ids, v) => Object.fromEntries(ids.map(i => [i, v]));
+const EVENTS = [
+  { id: 'greve_prof', t: 'Greve nacional de professores', d: 'Os sindicatos exigem a recuperação integral do tempo de serviço congelado e melhores salários de entrada. Há escolas fechadas há duas semanas.',
+    learn: 'As carreiras da função pública têm progressões por tempo e avaliação. Durante a troika (2011–14) estiveram congeladas — o «tempo de serviço» que os professores reclamam.',
+    c: [
+      { l: 'Aceitar recuperação faseada em 3 anos', fx: { perm: { educacao: 0.3 }, approval: 1, q: { educacao: 3 }, rel: relAll(LEFT, 0.15) }, o: 'Acordo assinado. As escolas reabrem, mas a despesa permanente sobe.' },
+      { l: 'Proposta intermédia: 50% do tempo', fx: { perm: { educacao: 0.15 }, q: { educacao: 1 }, capital: -5 }, o: 'Alguns sindicatos assinam, a FENPROF não. A contestação acalma.' },
+      { l: 'Recusar: não há margem orçamental', fx: { approval: -2, q: { educacao: -4 }, rel: relAll(LEFT, -0.15) }, o: 'As greves prolongam-se até ao fim do período letivo.' }] },
+  { id: 'incendios', t: 'Época de incêndios devastadora', d: 'Mais de 100 mil hectares ardidos em agosto no interior centro. Aldeias evacuadas e críticas à prevenção.',
+    learn: 'Portugal é dos países europeus com mais área ardida em proporção do território. A prevenção (limpeza, ordenamento, cadastro) custa menos do que o combate, mas dá menos visibilidade.',
+    c: [
+      { l: 'Apoio imediato às populações + mais meios aéreos', fx: { spend: 0.4, approval: 1, q: { ambiente: -3 } }, o: 'Os apoios chegam depressa e a resposta é elogiada.' },
+      { l: 'Plano de gestão florestal de longo prazo', fx: { spend: 0.15, perm: { cultura: 0.15 }, qb: { ambiente: 4 }, q: { ambiente: -3 } }, o: 'Pouco efeito este ano, mas o risco futuro desce.' },
+      { l: 'Apoios mínimos', fx: { spend: 0.1, approval: -3, q: { ambiente: -6 } }, o: 'A oposição acusa o governo de abandonar o interior.' }] },
+  { id: 'tempestade', t: 'Tempestade atlântica e cheias', d: 'Uma depressão causa cheias no Tejo e no Mondego, danos em estradas e na agricultura.',
+    learn: 'Fenómenos extremos são cada vez mais frequentes. A UE tem o Fundo de Solidariedade, mas o Estado adianta quase sempre o dinheiro.',
+    c: [
+      { l: 'Linha de apoio de 500 M€ e reconstrução rápida', fx: { spend: 0.5, approval: 2, growth: -0.05 }, o: 'Agricultores e autarcas aplaudem.' },
+      { l: 'Apoio de 200 M€ e pedido ao Fundo de Solidariedade UE', fx: { spend: 0.2, approval: -1, growth: -0.1 }, o: 'O apoio é considerado curto, mas as contas ficam protegidas.' }] },
+  { id: 'bce', t: 'BCE sobe as taxas de juro', d: 'Com a inflação europeia a acelerar, o Banco Central Europeu sobe as taxas. A Euribor dispara e as prestações da casa sobem.',
+    learn: 'Portugal não controla a política monetária: está no euro. Cerca de 90% do crédito à habitação português é a taxa variável, por isso as famílias sentem logo.',
+    c: [
+      { l: 'Bonificar juros a famílias com crédito à habitação', fx: { rates: 0.6, growth: -0.3, spend: 0.3, approval: 1 }, o: 'Alívio para 300 mil famílias, mais despesa.' },
+      { l: 'Não intervir: é política monetária', fx: { rates: 0.6, growth: -0.4, approval: -2 }, o: 'As famílias apertam o cinto e o consumo abranda.' }] },
+  { id: 'petroleo', t: 'Preço do petróleo dispara', d: 'Um conflito no Médio Oriente faz o barril passar os 120 dólares. Gasóleo acima de 2 €/litro.',
+    learn: 'O ISP (imposto sobre produtos petrolíferos) é cerca de metade do preço do combustível. Baixá-lo alivia os consumidores mas custa receita e é pouco «verde».',
+    c: [
+      { l: 'Baixar o ISP temporariamente', fx: { rev: -0.6, infl: 0.3, growth: -0.2, approval: 1 }, o: 'O preço na bomba desce uns cêntimos.' },
+      { l: 'Apoio direcionado a transportes e famílias pobres', fx: { spend: 0.25, infl: 0.6, growth: -0.2 }, o: 'Ajuda quem mais precisa, mas a maioria não sente diferença.' },
+      { l: 'Manter tudo', fx: { infl: 0.7, growth: -0.25, approval: -2 }, o: 'A inflação sobe e as críticas também.' }] },
+  { id: 'escandalo', demo: true, t: 'Ministro envolvido em polémica', d: 'Um ministro terá favorecido uma empresa onde trabalhou antes de entrar no governo. A imprensa pede a demissão.',
+    learn: 'O regime de incompatibilidades e impedimentos dos titulares de cargos políticos tenta evitar conflitos de interesse.',
+    c: [
+      { l: 'Demitir de imediato', fx: { approval: -1, capital: -5 }, o: 'Remodelação rápida. O caso morre em duas semanas.' },
+      { l: 'Manter e defender o ministro', fx: { approval: -4, capital: -10, rel: relAll(['PS', 'CH', 'IL', 'L', 'BE', 'PCP'], -0.1) }, o: 'O caso arrasta-se e domina a agenda.' }] },
+  { id: 'banco', t: 'Banco em dificuldades', d: 'Um banco médio revela imparidades de 2 mil milhões. Há risco de corrida aos depósitos.',
+    learn: 'Depois do BES (2014) existe o mecanismo de resolução: os acionistas e credores perdem primeiro, e o Fundo de Resolução (pago pelos bancos) entra antes dos contribuintes.',
+    c: [
+      { l: 'Resgate público (recapitalização)', fx: { spend: 1.5, approval: -3, rel: relAll(['IL', 'CH', 'BE', 'PCP'], -0.1) }, o: 'Depósitos protegidos, contribuintes pagam.' },
+      { l: 'Resolução: acionistas e credores perdem', fx: { spend: 0.3, growth: -0.2, approval: -1, fdi: -2 }, o: 'Sistema estabiliza; investidores ficam desconfiados.' }] },
+  { id: 'tap_cap', t: 'TAP precisa de capital', when: (S) => S.reforms.tap === undefined, d: 'A companhia aérea pública apresenta prejuízos e pede 300 M€ ao acionista Estado.',
+    learn: 'A TAP é estratégica para o turismo e a diáspora, mas regras europeias limitam ajudas de Estado.',
+    c: [
+      { l: 'Injetar 300 M€', fx: { spend: 0.3, approval: -1 }, o: 'A TAP mantém rotas. Bruxelas observa.' },
+      { l: 'Acelerar a privatização', fx: { rev: 1.0, approval: -1, rel: { IL: 0.2, AD: 0.1, PCP: -0.2, BE: -0.2 }, set: (S) => { S.reforms.tap = S.year; } }, o: 'Venda de 51% a um grupo europeu.' }] },
+  { id: 'urgencias', t: 'Urgências fechadas no verão', d: 'Várias urgências de obstetrícia e pediatria fecham por falta de médicos. Grávidas são encaminhadas para hospitais a 100 km.',
+    learn: 'O SNS depende muito de horas extraordinárias e «tarefeiros». Há médicos suficientes no país, mas muitos trabalham no privado ou emigram.',
+    c: [
+      { l: 'Pagar horas extra e tarefeiros', fx: { spend: 0.25, q: { saude: 2 } }, o: 'As urgências reabrem, a fatura sobe.' },
+      { l: 'Reorganizar a rede (fechar e concentrar)', fx: { q: { saude: 1 }, qb: { saude: 2 }, approval: -2, capital: -5 }, o: 'Mais eficiente, mas as populações locais protestam.' },
+      { l: 'Esperar que passe', fx: { q: { saude: -5 }, approval: -3 }, o: 'As imagens de ambulâncias à porta repetem-se nas notícias.' }] },
+  { id: 'nato', t: 'NATO pede 3,5% do PIB em defesa', d: 'A cimeira da Aliança fixa a meta de 3,5% do PIB em defesa (mais 1,5% em segurança alargada) até 2035.',
+    learn: 'Portugal anunciou ter atingido 2% do PIB em 2025. Cada ponto percentual a mais são cerca de 3,2 mil milhões por ano.',
+    c: [
+      { l: 'Assumir a trajetória completa', fx: { perm: { defesa: 0.8 }, approval: -1, rel: { CH: 0.1, AD: 0.1, IL: 0.1, PCP: -0.2, BE: -0.2, L: -0.1 } }, o: 'Aliados satisfeitos; menos margem para outras áreas.' },
+      { l: 'Meio-termo: subir gradualmente', fx: { perm: { defesa: 0.4 } }, o: 'Compromisso aceite com reservas.' },
+      { l: 'Ficar pelos 2%', fx: { rel: { CH: -0.1, AD: -0.1, IL: -0.1 }, fdi: -1 }, o: 'Washington e Bruxelas criticam Portugal.' }] },
+  { id: 'gigafabrica', t: 'Multinacional quer gigafábrica de baterias', d: 'Um grupo asiático quer investir 2 mil milhões em Sines (1 500 empregos). Pede 250 M€ de incentivos.',
+    learn: 'Os países competem por investimento estrangeiro com impostos, incentivos e rapidez de licenciamento. As regras europeias de auxílios de Estado limitam o que se pode dar.',
+    c: [
+      { l: 'Aceitar os 250 M€ de incentivos', fx: { spend: 0.25, growth: 0.2, unemp: -0.1, fdi: 5, q: { ambiente: -1 } }, o: 'Pedra lançada! O investimento arranca.' },
+      { l: 'Oferecer só licenciamento rápido', chance: 0.5, fx: { growth: 0.15, fdi: 3 }, fail: { fdi: -3, approval: -1 }, o: 'Aceitaram!', of: 'Escolheram Espanha.' },
+      { l: 'Recusar', fx: { fdi: -3 }, o: 'O projeto vai para Marrocos.' }] },
+  { id: 'prr', t: 'Atrasos no PRR', when: (S) => S.year <= 2026, d: 'Bruxelas avisa que Portugal pode perder fundos do Plano de Recuperação por marcos não cumpridos.',
+    learn: 'O PRR (≈22 mil milhões) termina em 2026. Os fundos só são pagos se os «marcos e metas» forem cumpridos a tempo.',
+    c: [
+      { l: 'Criar task-force e simplificar contratação', fx: { capital: -8 }, o: 'Os marcos são cumpridos à última hora.' },
+      { l: 'Aceitar algumas perdas', fx: { rev: -0.8, approval: -1 }, o: 'Portugal perde 800 M€ de subvenções.' }] },
+  { id: 'turismo', t: 'Ano recorde de turismo', d: 'Mais de 33 milhões de hóspedes. As receitas batem recordes, mas cresce a contestação em Lisboa e Porto.',
+    learn: 'O turismo vale cerca de 15% do PIB. Traz divisas e emprego, mas pressiona habitação e salários baixos.',
+    c: [
+      { l: 'Criar taxa turística nacional', fx: { growth: 0.25, rev: 0.2, approval: 1, house: 0.5 }, o: 'Receita extra para habitação local.' },
+      { l: 'Aproveitar o momento sem novas taxas', fx: { growth: 0.35, house: 1, rev: 0.2 }, o: 'O setor agradece.' }] },
+  { id: 'seca', t: 'Seca extrema no Algarve', d: 'As barragens do Algarve estão a 20%. Agricultores e hotelaria disputam a água.',
+    learn: 'O Algarve tem pouca água e muito consumo turístico e agrícola (abacate, golfe). A dessalinização é cara mas segura.',
+    c: [
+      { l: 'Dessalinizadora + redução de perdas na rede', fx: { spend: 0.3, qb: { ambiente: 3, infra: 2 } }, o: 'Obra arranca; solução estrutural.' },
+      { l: 'Restrições ao regadio e ao golfe', fx: { growth: -0.1, approval: -1, q: { ambiente: 2 } }, o: 'Agricultores protestam em Faro.' }] },
+  { id: 'apagao', t: 'Apagão elétrico nacional', d: 'Uma falha na rede ibérica deixa o país sem eletricidade durante 10 horas.',
+    learn: 'Em abril de 2025 houve um apagão ibérico real. Redes com muita energia renovável precisam de mais armazenamento e interligações.',
+    c: [
+      { l: 'Investir em armazenamento e interligações', fx: { perm: { investimento: 0.3 }, qb: { infra: 3 } }, o: 'Plano de reforço da rede aprovado.' },
+      { l: 'Apenas inquérito técnico', fx: { approval: -2, growth: -0.05 }, o: 'A oposição fala em impreparação.' }] },
+  { id: 'aima', t: 'AIMA com 400 mil processos pendentes', d: 'Imigrantes esperam mais de um ano pela autorização de residência. Tribunais condenam o Estado por atrasos.',
+    learn: 'A AIMA substituiu o SEF em 2023. Sem autorização de residência, muitos imigrantes ficam em limbo: trabalham mas não conseguem contratos estáveis nem casa.',
+    c: [
+      { l: 'Reforçar a AIMA com meios e pessoal', fx: { setP: (P) => { P.aima += 0.1; }, q: { integracao: 5 } }, o: 'Os atrasos começam a diminuir.' },
+      { l: 'Regularização extraordinária', fx: { q: { integracao: 6 }, approval: -1, rel: { PS: 0.15, L: 0.2, BE: 0.2, CH: -0.3, AD: -0.1 }, imm: 0.03 }, o: 'Milhares saem do limbo legal.' },
+      { l: 'Endurecer regras e expulsar irregulares', fx: { q: { integracao: -4 }, approval: 1, rel: { CH: 0.2, PS: -0.15, L: -0.2, BE: -0.2 }, imm: -0.02 }, o: 'Medida popular, mas lenta na prática.' }] },
+  { id: 'medicos', t: '1,5 milhões sem médico de família', d: 'O número de utentes sem médico de família não para de subir, sobretudo em Lisboa e no Algarve.',
+    learn: 'Muitos médicos de família estão perto da reforma. Formar um especialista demora 11–12 anos.',
+    c: [
+      { l: 'Incentivos fortes para zonas carenciadas', fx: { perm: { saude: 0.15 }, q: { saude: 3 } }, o: 'Mais vagas preenchidas no próximo concurso.' },
+      { l: 'Contratar médicos estrangeiros (via rápida)', fx: { q: { saude: 2, integracao: 1 }, rel: { CH: -0.1 } }, o: 'Médicos de países lusófonos reforçam o SNS.' },
+      { l: 'Convencionar com privados e setor social', fx: { perm: { saude: 0.1 }, q: { saude: 3 }, rel: { PCP: -0.15, BE: -0.15, IL: 0.1 } }, o: 'Resposta rápida, críticas da esquerda.' }] },
+  { id: 'manif_hab', t: 'Grande manifestação pela habitação', d: 'Dezenas de milhares saem à rua em Lisboa e Porto: «casa para viver». A renda média em Lisboa ultrapassa um salário mínimo.',
+    learn: 'O preço das casas mais do que duplicou numa década. Causas: pouca construção, turismo, procura estrangeira, juros baixos durante anos.',
+    c: [
+      { l: 'Reforçar a construção pública (+400 M€/ano)', fx: { perm: { habitacao: 0.4 }, approval: 1 }, o: 'Aplausos moderados: as casas demoram anos.' },
+      { l: 'Congelar rendas por um ano', fx: { approval: 3, fdi: -3, house: -1, qb: { habitacao: -2 }, rel: { IL: -0.3, BE: 0.2, PCP: 0.2 } }, o: 'Alívio imediato; senhorios retiram casas do mercado.' },
+      { l: 'Nada de novo: o plano está em curso', fx: { approval: -3 }, o: 'A contestação cresce nas redes sociais.' }] },
+  { id: 'policias', t: 'Polícias exigem subsídio de risco', d: 'PSP e GNR concentram-se frente ao parlamento a exigir subsídio de risco equiparado à PJ.',
+    learn: 'As forças de segurança não podem fazer greve, por isso recorrem a manifestações e baixas coletivas.',
+    c: [
+      { l: 'Aceitar subsídio de risco', fx: { perm: { seguranca: 0.15 }, q: { seguranca: 2 }, rel: { CH: 0.15 } }, o: 'Acordo com sindicatos policiais.' },
+      { l: 'Recusar', fx: { approval: -1, q: { seguranca: -3 }, rel: { CH: -0.15 } }, o: 'Baixas médicas em massa nas esquadras.' }] },
+  { id: 'litio', t: 'Mina de lítio em Trás-os-Montes', d: 'Uma empresa pede licença para explorar lítio no Barroso, essencial para baterias. As populações locais opõem-se.',
+    learn: 'A UE quer reduzir dependência da China em matérias-primas críticas. A mineração traz receitas mas tem impacto ambiental e paisagístico (o Barroso é Património Agrícola Mundial).',
+    c: [
+      { l: 'Aprovar com contrapartidas locais', fx: { growth: 0.1, fdi: 3, q: { ambiente: -4 }, approval: -1, rel: { PAN: -0.3, L: -0.3, BE: -0.2 } }, o: 'Obras arrancam sob protesto.' },
+      { l: 'Recusar a licença', fx: { fdi: -2, rel: { IL: -0.1, PAN: 0.2 } }, o: 'Ambientalistas celebram.' }] },
+  { id: 'tarifas', t: 'EUA impõem tarifas à UE', d: 'Washington aplica tarifas de 20% a produtos europeus. Vinho, calçado e moldes portugueses são afetados.',
+    learn: 'Os EUA são o 4.º maior destino das exportações portuguesas. A política comercial é competência da UE, não de cada país.',
+    c: [
+      { l: 'Linha de apoio às exportadoras', fx: { growth: -0.25, spend: 0.3 }, o: 'As empresas procuram novos mercados.' },
+      { l: 'Deixar ao mercado', fx: { growth: -0.45, unemp: 0.2 }, o: 'Algumas fábricas no norte cortam turnos.' }] },
+  { id: 'pandemia', w: 0.25, t: 'Nova pandemia', d: 'Um novo vírus respiratório espalha-se pela Europa. Os hospitais começam a encher.',
+    learn: 'Em 2020 o PIB português caiu 8,2%. O lay-off simplificado protegeu empregos à custa de défice.',
+    c: [
+      { l: 'Confinamento + lay-off simplificado', fx: { growth: -3, spend: 2.5, unemp: 0.5, q: { saude: -2 } }, o: 'Vidas protegidas, economia trava a fundo.' },
+      { l: 'Medidas leves', fx: { growth: -1.2, spend: 0.8, q: { saude: -8 }, approval: -4 }, o: 'Hospitais em rutura; a economia aguenta melhor.' }] },
+  { id: 'evasao_esc', t: 'Escândalo de evasão fiscal', d: 'Uma investigação jornalística revela 3 mil milhões escondidos em offshores por empresas portuguesas.',
+    learn: 'A troca automática de informação fiscal entre países (CRS) tornou muito mais difícil esconder dinheiro no estrangeiro.',
+    c: [
+      { l: 'Reforçar inspeção tributária', fx: { perm: { outros: 0.05 }, rev: 0.3, approval: 1 }, o: 'A AT recupera parte da receita.' },
+      { l: 'Regime de regularização com coima reduzida', fx: { rev: 0.6, approval: -2, rel: relAll(['BE', 'PCP', 'L'], -0.2) }, o: 'Dinheiro entra, mas acusam o governo de amnistia.' }] },
+  { id: 'emigracao', t: 'Um terço dos jovens licenciados emigrou', d: 'Um estudo mostra que 30% dos licenciados entre 25 e 34 anos vivem fora do país.',
+    learn: 'O IRS Jovem dá isenção parcial aos menores de 35 anos até 10 anos. Os críticos dizem que o problema principal são os salários e a habitação.',
+    c: [
+      { l: 'Programa Regressar reforçado', fx: { spend: 0.1, emig: -0.005 }, o: 'Algumas centenas regressam.' },
+      { l: 'Subsídio de habitação para jovens', fx: { perm: { habitacao: 0.2 }, emig: -0.008, approval: 1 }, o: 'Bem recebido; pressiona preços das rendas.' },
+      { l: 'É uma questão de salários: deixar a economia crescer', fx: { approval: -1 }, o: 'A emigração continua.' }] },
+  { id: 'greve_med', t: 'Greve de médicos', d: 'Os sindicatos médicos convocam greve por aumentos salariais e limite às horas extra.',
+    learn: 'Um médico especialista no SNS ganha bastante menos do que em Espanha ou no privado — daí a saída para o estrangeiro.',
+    c: [
+      { l: 'Acordo salarial', fx: { perm: { saude: 0.3 }, q: { saude: 2 } }, o: 'Greve desconvocada.' },
+      { l: 'Serviços mínimos e esperar', fx: { approval: -2, q: { saude: -3 } }, o: 'Milhares de consultas adiadas.' }] },
+  { id: 'exportacoes', t: 'Boom das exportações', d: 'Software, componentes automóveis e turismo levam as exportações a máximos históricos.',
+    learn: 'As exportações passaram de ~27% do PIB em 2005 para quase 50% hoje — uma das grandes transformações da economia portuguesa.',
+    c: [{ l: 'Excelente!', fx: { growth: 0.4, approval: 1 }, o: 'O PIB acelera.' }] },
+  { id: 'presidente', demo: true, t: 'Presidente da República veta lei', when: (S) => Object.keys(S.reforms).length > 0, d: 'O Presidente veta a lei de regulamentação da tua última reforma e devolve-a ao parlamento.',
+    learn: 'O veto político pode ser ultrapassado pela confirmação da Assembleia por maioria absoluta dos deputados (116).',
+    c: [
+      { l: 'Confirmar a lei no parlamento', fx: { capital: -12 }, o: 'A lei passa, mas a relação com Belém arrefece.' },
+      { l: 'Rever a lei', fx: { capital: -4, prod: -0.02 }, o: 'Versão mais moderada aprovada.' }] },
+  { id: 'cpi', demo: true, t: 'Comissão parlamentar de inquérito', d: 'A oposição aprova uma comissão de inquérito à gestão de uma empresa pública no teu mandato.',
+    learn: 'As CPI são um instrumento de fiscalização do governo. Podem chamar ministros e pedir documentos.',
+    c: [
+      { l: 'Colaborar com total transparência', fx: { approval: 1, capital: -5 }, o: 'O caso perde gás.' },
+      { l: 'Desvalorizar', fx: { approval: -3 }, o: 'A CPI domina os telejornais durante meses.' }] },
+  { id: 'sismo', w: 0.15, t: 'Sismo de magnitude 5,8 em Lisboa', d: 'Um sismo causa danos em edifícios antigos da Baixa. Não há vítimas mortais.',
+    learn: 'Lisboa foi destruída em 1755. A Baixa pombalina foi das primeiras construções anti-sísmicas do mundo, mas muitos prédios foram alterados.',
+    c: [
+      { l: 'Programa nacional de reforço sísmico', fx: { spend: 0.8, perm: { investimento: 0.2 }, growth: -0.2 }, o: 'Reconstrução e prevenção.' },
+      { l: 'Reparar apenas o essencial', fx: { spend: 0.3, growth: -0.3, approval: -2 }, o: 'Críticas de engenheiros e autarcas.' }] },
+  { id: 'cimeira_ue', t: 'Empréstimos europeus para defesa (SAFE)', d: 'A UE oferece empréstimos baratos para compras conjuntas de equipamento militar.',
+    learn: 'Empréstimos europeus contam para a dívida pública, mas com juros mais baixos do que a República pagaria nos mercados.',
+    c: [
+      { l: 'Aderir: comprar fragatas e drones', fx: { q: { defesa: 8 }, rel: { AD: 0.1, IL: 0.05, PCP: -0.2, BE: -0.2 }, spend: 0.5 }, o: 'Modernização das Forças Armadas.' },
+      { l: 'Não aderir', fx: {}, o: 'Nada muda.' }] },
+  { id: 'salario_min_pressao', t: 'Sindicatos exigem salário mínimo de 1 100 € já', d: 'CGTP e UGT convocam greve geral por salários. Os patrões alertam para falências nas PME.',
+    learn: 'O salário mínimo subiu de 505 € (2015) para 920 € (2026). Quando se aproxima muito do salário mediano, pode empurrar trabalhadores menos produtivos para o desemprego ou informalidade.',
+    c: [
+      { l: 'Antecipar +30 € a meio do ano', fx: { setP: (P) => { P.smn += 30; }, approval: 2, rel: { PCP: 0.15, BE: 0.1, PS: 0.1, IL: -0.2 } }, o: 'Greve desconvocada.' },
+      { l: 'Manter o acordo de concertação', fx: { approval: -1, growth: -0.05 }, o: 'Greve geral paralisa transportes por um dia.' }] },
+/* ---------- Guerras, geopolítica e crises internacionais ---------- */
+  { id: 'guerra_leste', w: 0.4, t: 'Guerra alastra no Leste da Europa', d: 'Um ataque a um país da NATO no Báltico ativa o artigo 5.º. Os mercados caem, o gás e o petróleo disparam.',
+    learn: 'O artigo 5.º do Tratado do Atlântico Norte diz que um ataque a um aliado é um ataque a todos. Portugal é membro fundador da NATO (1949). Uma guerra na Europa afeta-nos sobretudo pela energia, pela inflação e pela confiança.',
+    c: [
+      { l: 'Enviar forças e subir a defesa de imediato', fx: { world: { oil: 35, euroG: -1.2, euInfl: 1.5 }, perm: { defesa: 1.0 }, spend: 0.5, q: { defesa: 10 }, approval: 2, rel: { AD: 0.15, CH: 0.1, IL: 0.1, PS: 0.05, PCP: -0.3, BE: -0.2 } }, o: 'Portugal cumpre os compromissos. A fatura da defesa sobe.' },
+      { l: 'Apoio logístico e humanitário, sem tropas', fx: { world: { oil: 35, euroG: -1.2, euInfl: 1.5 }, perm: { defesa: 0.4 }, spend: 0.2, rel: { CH: -0.1, AD: -0.05 } }, o: 'Os aliados pedem mais a Portugal.' }] },
+  { id: 'ormuz', w: 0.5, t: 'Estreito de Ormuz bloqueado', d: 'Uma escalada no Golfo Pérsico fecha a rota por onde passa um quinto do petróleo mundial. O barril passa os 130 dólares.',
+    learn: 'Portugal importa quase todo o petróleo e gás que consome. Choques do petróleo provocam «estagflação»: inflação alta e crescimento baixo ao mesmo tempo, como nos anos 1970.',
+    c: [
+      { l: 'Cabaz de IVA zero e travão ao ISP', fx: { world: { oil: 55, euInfl: 1.2, euroG: -0.6 }, rev: -1.0, infl: -0.6, approval: 1 }, o: 'O choque é amortecido, mas custa mil milhões.' },
+      { l: 'Apoios só às famílias com menos rendimentos', fx: { world: { oil: 55, euInfl: 1.2, euroG: -0.6 }, spend: 0.4, infl: -0.1 }, o: 'Medida barata e focada; a classe média queixa-se.' },
+      { l: 'Acelerar renováveis e armazenamento', fx: { world: { oil: 55, euInfl: 1.2, euroG: -0.6 }, perm: { investimento: 0.4 }, qb: { ambiente: 4, infra: 2 }, approval: -1 }, o: 'Sem alívio imediato, mas menos dependência no futuro.' }] },
+  { id: 'crise_divida', w: 0.4, t: 'Crise de dívida na zona euro', d: 'Os juros de um grande país do sul da Europa disparam acima de 6%. O contágio chega à dívida portuguesa.',
+    learn: 'Em 2011 Portugal pediu ajuda à troika (FMI, BCE e Comissão) depois de os juros a 10 anos passarem os 10%. Hoje o BCE tem o TPI, um instrumento para travar subidas «injustificadas» de juros — mas só para países com contas em ordem.',
+    c: [
+      { l: 'Anunciar mais consolidação orçamental', fx: { rates: 0.6, world: { euroG: -0.8 }, approval: -2, fdi: 2 }, o: 'Os mercados acalmam para Portugal. A oposição critica a austeridade.' },
+      { l: 'Confiar no BCE e não mudar nada', fx: { rates: 1.4, world: { euroG: -0.8 } }, o: 'O spread de Portugal sobe durante meses.' }] },
+  { id: 'ciber', t: 'Ciberataque paralisa hospitais', d: 'Um ataque de ransomware bloqueia os sistemas informáticos de 12 hospitais e da AT durante uma semana.',
+    learn: 'O Centro Nacional de Cibersegurança coordena a resposta. A digitalização do Estado aumenta a eficiência, mas também a superfície de ataque.',
+    c: [
+      { l: 'Plano nacional de cibersegurança', fx: { perm: { seguranca: 0.15 }, qb: { burocracia: 2 }, q: { saude: -2 } }, o: 'Investimento em defesa digital.' },
+      { l: 'Pagar o resgate discretamente', fx: { spend: 0.05, approval: -4, capital: -10 }, o: 'A notícia sai. Escândalo.' },
+      { l: 'Repor sistemas e seguir', fx: { q: { saude: -4 }, approval: -1 }, o: 'Os hospitais recuperam ao fim de semanas.' }] },
+  { id: 'refugiados', t: 'Crise de refugiados no Mediterrâneo', d: 'A UE propõe quotas obrigatórias de acolhimento ou uma contribuição de 20 mil € por pessoa não acolhida.',
+    learn: 'O Pacto de Migração e Asilo da UE (2024) criou a «solidariedade obrigatória»: cada país acolhe, paga ou dá apoio operacional.',
+    c: [
+      { l: 'Acolher a quota (≈3 000 pessoas)', fx: { spend: 0.1, imm: 0.003, q: { integracao: -1 }, rel: { PS: 0.1, L: 0.2, BE: 0.2, CH: -0.3 }, approval: -1 }, o: 'Portugal elogiado em Bruxelas.' },
+      { l: 'Pagar a contribuição financeira', fx: { spend: 0.06, rel: { CH: 0.05, L: -0.1 } }, o: 'Solução discreta.' },
+      { l: 'Recusar e enfrentar Bruxelas', fx: { approval: 1, fdi: -2, rel: { CH: 0.2, PS: -0.2, L: -0.2 } }, o: 'Abre-se um conflito com a Comissão.' }] },
+  { id: 'eua_china', w: 0.6, t: 'Guerra comercial EUA–China', d: 'Tarifas cruzadas de 100% entre as duas maiores economias. As cadeias de abastecimento mundiais travam.',
+    learn: 'Portugal pode ganhar com o «nearshoring» (empresas a trazer produção para perto da Europa), mas perde com o abrandamento mundial.',
+    c: [
+      { l: 'Atrair fábricas que saem da Ásia (incentivos)', fx: { world: { euroG: -0.5 }, spend: 0.2, fdi: 5, growth: 0.2 }, o: 'Duas multinacionais anunciam fábricas no Norte.' },
+      { l: 'Esperar para ver', fx: { world: { euroG: -0.5 } }, o: 'O abrandamento chega às exportações.' }] },
+  { id: 'inflacao', w: 0.6, t: 'Inflação dispara para 6%', d: 'Alimentos e energia sobem há meses. Os sindicatos pedem aumentos iguais à inflação; o BCE prepara-se para subir juros.',
+    learn: 'Quando os salários sobem para compensar preços e as empresas sobem preços para compensar salários, cria-se uma «espiral». O Estado ganha receita com a inflação (IVA, arrasto fiscal), mas os pensionistas e funcionários perdem poder de compra.',
+    c: [
+      { l: 'IVA zero num cabaz de bens essenciais', fx: { infl: 2.0, world: { euInfl: 2, ecb: 1 }, rev: -0.6, infl2: -0.5, approval: 1 }, o: 'Alívio visível nos supermercados.' },
+      { l: 'Apoio extraordinário a pensionistas e famílias pobres', fx: { infl: 2.4, world: { euInfl: 2, ecb: 1 }, spend: 1.0, approval: 2 }, o: 'Cheques de 125 € chegam a 3 milhões de pessoas.' },
+      { l: 'Não alimentar a inflação: nada de apoios', fx: { infl: 2.0, world: { euInfl: 2, ecb: 1 }, approval: -3, fdi: 1 }, o: 'Bruxelas aprova. Os portugueses não.' }] },
+  { id: 'recessao_de', w: 0.6, t: 'Alemanha entra em recessão', d: 'A indústria automóvel alemã afunda. As encomendas às fábricas portuguesas de componentes caem 20%.',
+    learn: 'A Alemanha e a Espanha estão entre os maiores clientes de Portugal. Quando a Europa abranda, as exportações portuguesas sentem logo.',
+    c: [
+      { l: 'Lay-off apoiado para evitar despedimentos', fx: { world: { euroG: -1.0 }, spend: 0.3, unemp: -0.2 }, o: 'Os empregos aguentam-se.' },
+      { l: 'Deixar ajustar', fx: { world: { euroG: -1.0 }, unemp: 0.3 }, o: 'Fábricas fecham turnos em Aveiro e Braga.' }] },
+  { id: 'cabos', w: 0.7, t: 'Cabos submarinos sabotados', d: 'Dois cabos de dados que ligam Portugal a outros continentes são cortados ao largo de Sines. Suspeita-se de sabotagem.',
+    learn: 'Portugal é um nó importante de cabos submarinos entre Europa, África e Américas. É uma vantagem estratégica… e uma vulnerabilidade.',
+    c: [
+      { l: 'Marinha a vigiar infraestruturas críticas', fx: { perm: { defesa: 0.2 }, q: { defesa: 4 }, growth: -0.05 }, o: 'Patrulhas reforçadas no Atlântico.' },
+      { l: 'Reparar e investigar', fx: { growth: -0.1, approval: -1 }, o: 'Reparação demora três semanas.' }] },
+  { id: 'alimentos', w: 0.6, t: 'Crise alimentar mundial', d: 'Secas e guerra fazem disparar o preço dos cereais. O pão sobe 30% num ano.',
+    learn: 'Portugal importa cerca de 80% dos cereais que consome. A autossuficiência alimentar é baixa em vários produtos.',
+    c: [
+      { l: 'Apoio à agricultura e ao regadio', fx: { infl: 0.8, perm: { investimento: 0.2 }, qb: { ambiente: -1 } }, o: 'Plano para aumentar a produção nacional.' },
+      { l: 'Baixar o IVA do pão e cereais', fx: { infl: 0.5, rev: -0.2, approval: 1 }, o: 'Pão mais barato nas padarias.' }] },
+  { id: 'ecb_corta', t: 'BCE corta as taxas de juro', d: 'Com a economia europeia a arrefecer, o BCE desce as taxas. As prestações da casa baixam.',
+    learn: 'Juros mais baixos ajudam famílias e Estado, mas tendem a fazer subir o preço das casas.',
+    c: [{ l: 'Boa notícia', fx: { world: { ecb: -0.75 }, approval: 1 }, o: 'A Euribor desce.' }] },
+  { id: 'missao_onu', t: 'ONU pede capacetes azuis', d: 'As Nações Unidas pedem 300 militares portugueses para uma missão de paz em África.',
+    learn: 'As Forças Armadas portuguesas participam em missões na República Centro-Africana, no Mali e no Kosovo. António Guterres, Secretário-Geral da ONU entre 2017 e 2026, é português.',
+    c: [
+      { l: 'Enviar o contingente', fx: { spend: 0.08, q: { defesa: 2 }, approval: 1 }, o: 'Prestígio internacional reforçado.' },
+      { l: 'Recusar', fx: { rel: { AD: -0.05 } }, o: 'Lisboa alega falta de meios.' }] }
+];
+
+function pickEvents(S, n) {
+  const pool = EVENTS.filter(e => (!e.when || e.when(S)) && !(e.demo && AUTO(S)) && !S.usedEv.includes(e.id));
+  const out = [];
+  while (out.length < n && pool.length) {
+    const tot = pool.reduce((a, e) => a + (e.w || 1), 0);
+    let r = Math.random() * tot, i = 0;
+    for (; i < pool.length; i++) { r -= (pool[i].w || 1); if (r <= 0) break; }
+    i = Math.min(i, pool.length - 1);
+    out.push(pool[i].id); pool.splice(i, 1);
+  }
+  S.usedEv = S.usedEv.concat(out).slice(-12);
+  return out;
+}
+
+const LEARN = [
+  ['O ciclo do Orçamento do Estado', 'O Governo entrega a proposta de OE na Assembleia da República até 10 de outubro. Segue-se a votação na generalidade (início de novembro), o debate na especialidade (artigo a artigo) e a votação final global no fim de novembro. Para passar basta haver mais votos a favor do que contra — as abstenções contam a teu favor. Se o OE chumbar, o país vive em «duodécimos»: todos os meses gasta 1/12 do orçamento do ano anterior. Em 2021 o chumbo do OE 2022 levou à dissolução do parlamento.'],
+  ['Saldo orçamental, défice e dívida', 'Saldo = receitas − despesas das Administrações Públicas (Estado, Segurança Social, autarquias, regiões). Se é negativo há défice e a dívida sobe. O que importa é o rácio dívida/PIB: se a economia cresce mais depressa do que a dívida, o rácio desce mesmo com pequenos défices. Portugal passou de 134% do PIB (2020) para menos de 90% (2025), a primeira vez abaixo dos 90% desde 2009.'],
+  ['Saldo primário e efeito «bola de neve»', 'O saldo primário exclui os juros. Se a taxa de juro média da dívida for maior do que o crescimento nominal do PIB, a dívida cresce sozinha («bola de neve») e precisas de excedentes primários só para a estabilizar. É por isso que o rating e os juros são tão importantes.'],
+  ['Regras orçamentais europeias', 'O Pacto de Estabilidade fixa limites de 3% do PIB para o défice e 60% para a dívida. Desde 2024 as novas regras focam-se na trajetória da despesa líquida acordada com Bruxelas. Défices acima de 3% abrem um Procedimento por Défice Excessivo (PDE), com recomendações e, em teoria, sanções. Portugal saiu do PDE em 2017.'],
+  ['IRS: escalões e taxas marginais', 'O IRS é progressivo por escalões: cada fatia do rendimento paga a taxa do seu escalão. Passar para o escalão seguinte NÃO faz pagar mais sobre todo o rendimento — só sobre a parte que excede o limite. Por isso a taxa média (efetiva) é sempre menor do que a marginal. O rendimento coletável é o bruto anual menos a dedução específica (≈4 462 € ou as contribuições para a Segurança Social, se forem maiores).'],
+  ['Mínimo de existência', 'Garante que quem ganha pouco não paga IRS que o deixe abaixo de um valor mínimo (ligado ao salário mínimo). Na prática, quem ganha o salário mínimo não paga IRS. Por isso, subir o salário mínimo também reduz a receita de IRS na base.'],
+  ['Arrasto fiscal (bracket creep)', 'Se os salários sobem com a inflação mas os limites dos escalões não são atualizados, as pessoas sobem de escalão sem ganhar mais em termos reais — e pagam mais imposto. É uma forma silenciosa de aumentar impostos. No jogo, controlas a percentagem de atualização dos escalões em cada OE.'],
+  ['Taxa adicional de solidariedade', 'Rendimentos coletáveis acima de 80 mil € pagam mais 2,5% e acima de 250 mil € mais 5%. Somada aos 48% do último escalão, a taxa marginal máxima chega a 53%.'],
+  ['IRS Jovem e IFICI', 'O IRS Jovem isenta parcialmente os menores de 35 anos durante 10 anos (100% no primeiro ano, depois 75%, 50% e 25%). O IFICI (o sucessor do antigo regime dos residentes não habituais) dá uma taxa de 20% a profissionais qualificados que se mudem para Portugal. Ambos tentam reter e atrair talento, à custa de receita e de equidade fiscal.'],
+  ['IVA', 'Imposto sobre o consumo: 23% (normal), 13% (intermédia, ex. restauração) e 6% (reduzida, bens essenciais), no continente. É a maior fonte de receita fiscal. É regressivo em relação ao rendimento: quem ganha menos consome uma parte maior do que ganha. Subir o IVA gera receita rápida mas aumenta preços e reduz consumo.'],
+  ['IRC', 'Imposto sobre os lucros das empresas: 19% em 2026, a descer para 18% em 2027 e 17% em 2028 (Lei 64/2025). As PME pagam 15% nos primeiros 50 mil € de lucro. Há ainda derrama municipal (até 1,5%) e estadual (até 9% para lucros muito altos). Uma taxa mais baixa atrai investimento estrangeiro, mas perde receita no curto prazo.'],
+  ['TSU e cunha fiscal', 'A Taxa Social Única financia a Segurança Social: 23,75% paga pela empresa e 11% pelo trabalhador. A «cunha fiscal» é a diferença entre o que a empresa paga por um trabalhador e o que ele recebe líquido. Em Portugal, para um salário médio, ronda os 40%.'],
+  ['Curva de Laffer', 'Com taxa 0% não há receita; com 100% ninguém trabalha legalmente e também não. Algures no meio a receita é máxima. Na prática, em Portugal os economistas acham que as taxas de IRC e de IRS mais altas estão perto da zona em que subir mais rende pouco (por emigração, evasão e menos investimento).'],
+  ['Multiplicador orçamental', 'Quando o Estado gasta mais ou cobra menos, a procura sobe e o PIB cresce no curto prazo (mais em recessão, menos com pleno emprego). Mas o efeito esvai-se e a dívida fica. No jogo, o «impulso orçamental» mede esta variação do saldo primário estrutural.'],
+  ['Rating e juros', 'As agências (S&P, Moody\'s, Fitch, DBRS) avaliam o risco de o país não pagar. Abaixo de BBB− a dívida é «lixo» e muitos investidores não a podem comprar. Juros mais altos só chegam aos poucos: a dívida tem maturidade média de ~7 anos, por isso só uma parte é refinanciada por ano.'],
+  ['Pensões e demografia', 'O sistema é de repartição: as contribuições de hoje pagam as pensões de hoje. Com 189 idosos por cada 100 jovens, a pressão aumenta. As pensões são atualizadas por uma fórmula legal que depende da inflação e do crescimento do PIB. A idade da reforma (66 anos e 9 meses) sobe com a esperança de vida.'],
+  ['Imigração', 'No fim de 2025 viviam em Portugal cerca de 1,6 milhões de estrangeiros (14% da população), mais do dobro de 2021. Os brasileiros são a maior comunidade. A imigração compensa o envelhecimento e paga contribuições, mas exige integração, habitação e serviços. O fim da «manifestação de interesse» em 2024 passou a exigir visto prévio.'],
+  ['Salário mínimo', '920 € em 2026, com acordo de concertação social para 970 € em 2027 e cerca de 1 100 € até 2029. Subidas fortes aumentam salários dos mais pobres; se ultrapassar muito a produtividade, pode gerar desemprego ou informalidade. O indicador a seguir é o rácio salário mínimo / salário mediano.'],
+  ['Habitação', 'O preço das casas mais do que duplicou numa década. A oferta é rígida (licenciamento lento, pouca construção), a procura cresce (imigração, turismo, compradores estrangeiros). Há instrumentos de procura (apoios à renda, garantia pública para jovens) e de oferta (construção pública, IVA a 6%, simplificação).'],
+  ['Fundos europeus e PRR', 'O Plano de Recuperação e Resiliência (≈22 mil milhões) termina em 2026. Muitos investimentos públicos foram pagos com subvenções europeias — quando acabam, ou cortas o investimento, ou pagas com orçamento nacional. O Portugal 2030 continua, mas com menos dinheiro por ano.'],
+  ['Função pública', 'As administrações públicas empregam cerca de 768 mil pessoas (máximo histórico em 2026). Os salários são a 2.ª maior despesa. O acordo plurianual 2026–2029 prevê aumentos anuais (≈2,15% ou um mínimo em euros). Mais funcionários melhoram serviços, mas criam despesa permanente.'],
+  ['Moção de censura e dissolução', 'Uma moção de censura aprovada por maioria absoluta (116 deputados) derruba o governo. O Presidente da República pode dissolver o parlamento e convocar eleições antecipadas — foi o que aconteceu em 2021, 2023 e 2025.'],
+  ['Revisão constitucional', 'A Constituição de 1976 só pode ser revista por 2/3 dos deputados (art. 286.º), cinco anos depois da última revisão ordinária — ou a qualquer momento com 4/5 (revisão extraordinária). O Presidente não pode vetar. Não pode haver revisão durante o estado de sítio ou de emergência (art. 289.º). Foi revista em 1982, 1989, 1992, 1997, 2001, 2004 e 2005.'],
+  ['Limites materiais (art. 288.º)', 'Há princípios que nenhuma revisão pode tocar: independência nacional, direitos fundamentais, sufrágio universal e periódico, pluralismo e oposição, separação de poderes, independência dos tribunais, autonomia regional e autárquica, entre outros. Mudá-los exigiria romper com a Constituição.'],
+  ['Erosão democrática', 'As democracias modernas raramente caem por golpes militares súbitos. O padrão mais comum é gradual: controlo dos meios de comunicação, captura dos tribunais, mudanças nas regras eleitorais e ataques à oposição. A UE tem o artigo 7.º do Tratado e o regime de condicionalidade do Estado de direito, que pode suspender fundos europeus.'],
+  ['Estado Novo e 25 de Abril', 'Portugal viveu em ditadura de 1926 a 1974 (Estado Novo a partir de 1933): censura, polícia política (PIDE), presos políticos e guerra colonial. A Revolução dos Cravos, a 25 de Abril de 1974, foi feita por militares do MFA com apoio popular e quase sem violência.'],
+  ['Método de Hondt', 'Os 230 deputados são eleitos em 22 círculos pelo método de Hondt, que divide os votos de cada partido por 1, 2, 3… e atribui os lugares aos maiores quocientes. Favorece os partidos grandes, sobretudo em círculos pequenos (Portalegre elege 2 deputados, Lisboa 48).']
+];
+const SOURCES = [
+  ['Escalões e taxas de IRS 2026 (após descida de 2026)', 'literaciafinanceira.pt — escalões IRS 2026/2027'],
+  ['IRC 19% em 2026, 18% em 2027, 17% em 2028', 'Lei n.º 64/2025; PwC, Garrigues'],
+  ['OE 2026: excedente previsto 0,1% do PIB e dívida 87,8%', 'Relatório OE 2026; ECO; Governo de Portugal'],
+  ['Excedente 2025 0,7% do PIB; dívida 89,7%', 'INE / RTP (março 2026)'],
+  ['PIB nominal 2025 ≈ 306,8 mil M€; população 11,42 M; 1,6 M estrangeiros', 'INE (junho 2026), via ECO'],
+  ['Salário mínimo 920 € (2026) e 970 € (2027)', 'DECO Proteste; acordo de concertação social'],
+  ['≈768 mil trabalhadores nas administrações públicas', 'DGAEP — Síntese Estatística do Emprego Público 2026']
+];
+
+/* =================== CONSTITUIÇÃO E REGIME =================== */
+/* Revisão constitucional (arts. 284.º–289.º da CRP) e o caminho fora da Constituição. Posições dos partidos aproximadas. */
+const REVISOES = [
+  { id: 'deputados180', name: 'Reduzir o parlamento para 180 deputados', yes: ['AD', 'CH', 'IL'], txt: 'A Constituição fixa entre 180 e 230 deputados (art. 148.º); a lei eleitoral escolhe 230. A redução poupa pouco dinheiro, mas reduz a representação dos partidos pequenos e do interior.', fx: (S) => { CS(S).nSeatsNext = 180; }, note: 'Aplica-se nas próximas eleições.' },
+  { id: 'uninominais', name: 'Sistema misto com círculos uninominais', yes: ['AD', 'PS', 'CH'], txt: 'Parte dos deputados eleita em círculos de um só deputado (como no Reino Unido) e o resto em listas. Aproxima eleitos e eleitores, mas favorece os maiores partidos.', fx: () => { }, note: 'Os grandes partidos ganham mais deputados por cada voto.' },
+  { id: 'voto16', name: 'Direito de voto aos 16 anos', yes: ['PS', 'L', 'BE', 'PAN'], txt: 'A Áustria e Malta já deixam votar aos 16. Os defensores dizem que cria hábitos de participação; os críticos que a maioridade é aos 18.', fx: (S) => { S.approval = clamp(S.approval + 1, 3, 85); } },
+  { id: 'travao', name: 'Travão da dívida na Constituição', yes: ['AD', 'IL', 'CH'], txt: 'Inscrever um limite ao défice estrutural, como fez a Alemanha em 2009 e a Espanha em 2011. Dá credibilidade nos mercados, mas tira margem em crises.', fx: () => { }, note: 'O Tribunal Constitucional passa a chumbar orçamentos com défice superior a 1% do PIB. O rating melhora.' },
+  { id: 'mandato5', name: 'Legislaturas de 5 anos', yes: ['AD', 'PS'], txt: 'Mais tempo para reformas de longo prazo, menos responsabilização perante os eleitores.', fx: () => { }, note: 'As próximas legislaturas passam a ter 5 anos.' },
+  { id: 'referendo', name: 'Referendos vinculativos por iniciativa popular', yes: ['CH', 'BE', 'L', 'IL', 'PAN'], txt: 'Hoje os cidadãos podem propor referendos, mas é o parlamento que decide se se realizam. Na Suíça os referendos populares são vinculativos.', fx: () => { }, note: 'Passam a surgir referendos populares como acontecimentos.' },
+  { id: 'regiao', name: 'Regionalização sem referendo obrigatório', yes: ['PS', 'L', 'BE', 'PCP'], txt: 'A Constituição exige um referendo para criar as regiões administrativas (art. 256.º). Em 1998 o «não» ganhou.', fx: () => { }, note: 'A reforma da regionalização passa a custar metade do capital político.' },
+  { id: 'habitacao', name: 'Direito à habitação reforçado e exigível', yes: ['PS', 'L', 'BE', 'PCP', 'PAN'], txt: 'O direito à habitação já está no art. 65.º, mas é programático. Torná-lo exigível obriga o Estado a garantir respostas.', fx: (S) => { S.qBonus.habitacao = (S.qBonus.habitacao || 0) + 3; S.fdiBonus -= 1; } }
+];
+const PROIBIDAS = [
+  ['Suspender ou adiar eleições indefinidamente', 'O sufrágio universal, direto, secreto e periódico é um limite material (art. 288.º, h).'],
+  ['Regime de partido único ou proibir a oposição', 'O pluralismo de expressão e organização política é um limite material (art. 288.º, i).'],
+  ['Acabar com o Tribunal Constitucional ou controlar os juízes', 'A independência dos tribunais e a fiscalização da constitucionalidade são limites materiais (art. 288.º, l e m).'],
+  ['Pena de morte ou prisão perpétua', 'Os direitos, liberdades e garantias são limites materiais (art. 288.º, d). Portugal aboliu a pena de morte em 1867, uma das primeiras nações do mundo.'],
+  ['Censura prévia à imprensa', 'Proibida pelo art. 37.º; os direitos fundamentais não podem ser revistos para pior.'],
+  ['Juntar os poderes num só órgão', 'A separação e interdependência dos órgãos de soberania é um limite material (art. 288.º, j).']
+];
+const PASSOS = [
+  { id: 'media', name: 'Controlar a comunicação social pública', txt: 'Substituir a administração da RTP e da Lusa por pessoas da tua confiança e cortar publicidade institucional aos jornais críticos.', cap: 15, risk: 0.2, gain: 15,
+    real: 'A Entidade Reguladora para a Comunicação Social e a Comissão Europeia (Lei Europeia da Liberdade dos Meios de Comunicação, 2024) reagem. É dos primeiros passos documentados em processos de «erosão democrática».' },
+  { id: 'excecao', name: 'Lei de exceção: limitar manifestações e greves', txt: 'Proposta de lei que restringe manifestações «por razões de ordem pública» e alarga os serviços mínimos.', cap: 15, risk: 0.65, gain: 15, tc: true,
+    real: 'O Presidente pode enviar a lei ao Tribunal Constitucional (fiscalização preventiva). Os direitos de manifestação (art. 45.º) e de greve (art. 57.º) são direitos fundamentais.' },
+  { id: 'tc', name: 'Nomear juízes do Tribunal Constitucional', txt: 'Forçar a eleição de juízes alinhados com o governo quando houver vagas.', cap: 20, risk: 0.6, gain: 20, needs2_3: true,
+    real: '10 dos 13 juízes são eleitos pelo parlamento por maioria de 2/3 — sem a oposição é impossível. Os outros 3 são cooptados pelos próprios juízes.' },
+  { id: 'militares', name: 'Substituir as chefias militares', txt: 'Propor ao Presidente novos chefes de Estado-Maior escolhidos pela lealdade ao governo.', cap: 25, risk: 0.75, gain: 25, militar: -25,
+    real: 'As chefias militares são nomeadas pelo Presidente da República, que é o Comandante Supremo das Forças Armadas, sob proposta do governo. Depois do 25 de Abril, as Forças Armadas portuguesas são das mais firmemente constitucionais da Europa.' },
+  { id: 'populismo', name: 'Campanha contra «o sistema»', txt: 'Discursos diários contra juízes, jornalistas e oposição como «inimigos do povo».', cap: 5, risk: 0, gain: 10, appr: 2,
+    real: 'Polariza o país: fideliza a base de apoio, mas afasta os moderados e todos os outros partidos.' }
+];
+
+function constTab() {
+  const C = CS(S);
+  if (AUTO(S)) return regimeTab();
+  const can = S.year - C.lastRev >= 5 && S.year > C.lastTry;
+  const sel = S.revSel || {};
+  const pp = playerParty();
+  const support = (r) => { let n = S.seats[pp.id] || 0; for (const p of PARTIES) if (p.id !== pp.id && r.yes.includes(p.id) && S.rel[p.id] > -0.6) n += S.seats[p.id] || 0; return n; };
+  const need = Math.ceil(nSeats(S) * 2 / 3);
+  return `<p class="lead">A Constituição de 1976 já foi revista 7 vezes (a última em 2005). Para a mudar precisas de <b>2/3 dos deputados (${need} de ${nSeats(S)})</b>; o Presidente não pode vetar uma revisão. Há princípios que nenhuma revisão pode mudar.</p>
+  <div class="two">
+   <div class="card"><h3>Revisão constitucional</h3>
+    <p class="mut sm">${can ? 'Podes abrir um processo de revisão ordinária este ano.' : S.year - C.lastRev < 5 ? `Só pode haver nova revisão ordinária 5 anos depois da última (${C.lastRev}). A revisão extraordinária exige 4/5 dos deputados.` : 'Já tentaste uma revisão este ano.'} Custa 15 de capital político, mais 5 por proposta.</p>
+    ${REVISOES.map(r => {
+      const done = C.adopted[r.id]; const n = support(r);
+      return `<label class="rev ${done ? 'done' : ''}"><input type="checkbox" data-rev="${r.id}" ${sel[r.id] ? 'checked' : ''} ${done || !can ? 'disabled' : ''}>
+       <div><b>${esc(r.name)}</b>${done ? ' <span class="badge">✔ na Constituição</span>' : ''}<span>${esc(r.txt)}</span>${r.note ? `<em>${esc(r.note)}</em>` : ''}
+       <small>Apoio provável: ${r.yes.map(id => partyById(id) ? partyById(id).short : id).join(', ')} → <b class="${n >= need ? 'pos' : 'neg'}">${n}</b> de ${need} necessários</small></div></label>`;
+    }).join('')}
+    ${can ? `<button class="big" data-act="revisao">Submeter revisão à Assembleia</button>` : ''}
+   </div>
+   <div class="card"><h3>O que nenhuma revisão pode mudar (art. 288.º)</h3>
+    ${PROIBIDAS.map(p => `<div class="kv2"><b>${esc(p[0])}</b><span>${esc(p[1])}</span></div>`).join('')}
+    <p class="mut sm">São os «limites materiais de revisão». Para mudar estes princípios, um governo teria de sair da Constituição — ou seja, de um golpe de Estado.</p>
+   </div>
+  </div>
+  <div class="card danger-zone"><h3>Governar fora da Constituição</h3>
+   <p>Alguns líderes tentaram ficar no poder sem eleições. Na vida real isto quase nunca acontece de uma vez: é uma erosão passo a passo — comunicação social, tribunais, forças armadas, direitos de manifestação. Cada passo tem reações: do Presidente, do Tribunal Constitucional, da União Europeia, dos mercados e da rua. Portugal viveu 48 anos de ditadura (1926–1974) e o regime caiu com o 25 de Abril.</p>
+   <div class="meter"><span>Captura das instituições</span><div class="qt"><div class="qf bad" style="width:${C.captura}%"></div></div><b>${Math.round(C.captura)}</b></div>
+   <div class="meter"><span>Lealdade constitucional das Forças Armadas</span><div class="qt"><div class="qf good" style="width:${C.militar}%"></div></div><b>${Math.round(C.militar)}</b></div>
+   <section class="grid reforms">${PASSOS.map(p => `<div class="card reform ${C.steps[p.id] ? 'done' : ''}"><h3>${esc(p.name)}</h3><p>${esc(p.txt)}</p>
+    <details class="info"><summary>O que acontece na realidade</summary><p>${esc(p.real)}</p></details>
+    ${C.steps[p.id] ? `<div class="badge">${C.steps[p.id] === 'ok' ? '✔ Concretizado' : '✖ Travado'}</div>` : `<button class="sm2" data-act="passo" data-id="${p.id}" ${S.capital < p.cap ? 'disabled' : ''}>Avançar (${p.cap} de capital)</button>`}</div>`).join('')}</section>
+   <div class="row"><button class="sm2 danger" data-act="golpe">Suspender a Constituição e cancelar as eleições…</button></div>
+   <p class="mut sm">Probabilidade estimada de um golpe ter sucesso agora: <b>${fmt(golpeProb() * 100, 0)}%</b>. Se falhar, o jogo acaba.</p>
+  </div>`;
+}
+function golpeProb() {
+  const C = CS(S);
+  return clamp(0.02 + C.captura / 140 + (S.approval - 45) / 150 - (C.militar - 50) / 140, 0.01, 0.8);
+}
+function toggleRev(id, on) { S.revSel = S.revSel || {}; S.revSel[id] = on; save(); }
+function submitRevisao() {
+  const C = CS(S); const sel = Object.keys(S.revSel || {}).filter(k => S.revSel[k] && !C.adopted[k]);
+  if (!sel.length) { modal(`<h2>Nenhuma proposta escolhida</h2><p>Marca pelo menos uma proposta de alteração.</p><button class="big" data-act="closeModal">OK</button>`); return; }
+  const cost = 15 + 5 * sel.length;
+  if (S.capital < cost) { modal(`<h2>Capital político insuficiente</h2><p>Precisas de ${cost} pontos.</p><button class="big" data-act="closeModal">OK</button>`); return; }
+  S.capital -= cost; C.lastTry = S.year;
+  const pp = playerParty(); const need = Math.ceil(nSeats(S) * 2 / 3);
+  const res = sel.map(id => {
+    const r = REVISOES.find(x => x.id === id);
+    let n = S.seats[pp.id] || 0; const by = {};
+    for (const p of PARTIES) { if (p.id === pp.id) continue; const y = r.yes.includes(p.id) && S.rel[p.id] > -0.6 && Math.random() > 0.08; by[p.id] = y; if (y) n += S.seats[p.id] || 0; }
+    const ok = n >= need; if (ok) { C.adopted[id] = S.year; r.fx(S); }
+    return { r, n, ok };
+  });
+  if (res.some(x => x.ok)) C.lastRev = S.year;
+  S.revSel = {};
+  S.news.unshift({ y: S.year, t: `Revisão constitucional: ${res.filter(x => x.ok).length} de ${res.length} alterações aprovadas`, tone: res.some(x => x.ok) ? 'good' : 'bad' });
+  modal(`<div class="evq">Assembleia da República · maioria de 2/3 (${need})</div><h2>Revisão constitucional</h2>
+   <table class="tbl"><tbody>${res.map(x => `<tr><td>${esc(x.r.name)}</td><td>${x.n} votos</td><td><span class="st ${x.ok ? 'favor' : 'contra'}">${x.ok ? 'Aprovada' : 'Rejeitada'}</span></td></tr>`).join('')}</tbody></table>
+   <p class="mut sm">Depois de aprovada, a lei de revisão é promulgada pelo Presidente, que não a pode vetar (art. 286.º). ${res.some(x => x.ok) ? 'A próxima revisão ordinária só poderá ser feita daqui a 5 anos.' : 'Podes voltar a tentar no próximo ano.'}</p>
+   <button class="big" data-act="closeModal">Continuar</button>`, 'wide');
+  save();
+}
+function doPasso(id) {
+  const p = PASSOS.find(x => x.id === id); const C = CS(S);
+  if (S.capital < p.cap || C.steps[id]) return;
+  S.capital -= p.cap;
+  let fail = Math.random() < p.risk, why = '';
+  if (p.needs2_3) { const pp = playerParty(); if ((S.seats[pp.id] || 0) < Math.ceil(nSeats(S) * 2 / 3)) { fail = true; why = 'Sem 2/3 do parlamento, a oposição bloqueia todas as nomeações.'; } }
+  if (p.tc && fail) why = 'O Presidente enviou a lei ao Tribunal Constitucional, que a declarou inconstitucional por unanimidade.';
+  if (p.id === 'militares' && fail) why = 'O Presidente da República recusa as nomeações e fala ao país em defesa das Forças Armadas.';
+  if (p.id === 'media' && fail) why = 'Os conselhos de redação demitem-se em bloco e a ERC abre um processo. A notícia faz capas na Europa.';
+  C.steps[id] = fail ? 'travado' : 'ok';
+  if (!fail) { C.captura = clamp(C.captura + p.gain, 0, 100); if (p.militar) C.militar = clamp(C.militar + p.militar, 0, 100); }
+  else C.captura = clamp(C.captura + p.gain / 3, 0, 100);
+  S.approval = clamp(S.approval + (p.appr || 0) - (fail ? 4 : 2), 3, 85);
+  PARTIES.forEach(x => S.rel[x.id] = clamp(S.rel[x.id] - (fail ? 0.25 : 0.15), -1, 1));
+  S.fdiBonus -= 2;
+  S.news.unshift({ y: S.year, t: `${p.name}: ${fail ? 'travado pelas instituições' : 'governo avança, oposição denuncia «deriva autoritária»'}`, tone: 'bad' });
+  // Reação do Presidente: dissolução da Assembleia
+  let dissolve = false;
+  if (C.captura >= 35 && Math.random() < 0.25 + C.captura / 200) dissolve = true;
+  modal(`<div class="evq">Estado de direito</div><h2>${esc(p.name)}</h2><p class="outc">${fail ? '✖ ' + esc(why || 'A medida é travada pelas instituições.') : '✔ A medida avança.'}</p>
+   <ul class="sm"><li>Todos os partidos da oposição afastam-se do governo.</li><li>A Comissão Europeia manifesta «preocupação com o Estado de direito» — o investimento estrangeiro recua.</li><li>Os juros da dívida sobem com o risco político.</li></ul>
+   ${dissolve ? '<div class="note bad">🏛️ O Presidente da República considera que está em causa o regular funcionamento das instituições, <b>dissolve a Assembleia e convoca eleições antecipadas</b> (art. 133.º).</div>' : ''}
+   <div class="learnbox">📚 ${esc(p.real)}</div>
+   <button class="big" data-act="${dissolve ? 'forceElection' : 'closeModal'}">Continuar</button>`, 'wide');
+  save();
+}
+function golpeConfirm() {
+  modal(`<div class="evq">Ponto sem retorno</div><h2>Suspender a Constituição?</h2>
+   <p>Vais anunciar ao país a suspensão da Constituição, a dissolução da Assembleia e o adiamento indefinido das eleições, governando por decreto.</p>
+   <p>Antes disso, o Presidente da República pode demitir o governo (art. 195.º), as Forças Armadas podem recusar-se a cumprir ordens e milhões de pessoas podem sair à rua. Atentar contra o Estado de direito é crime previsto na lei dos crimes de responsabilidade dos titulares de cargos políticos.</p>
+   <div class="kv"><span>Captura das instituições</span><b>${Math.round(CS(S).captura)}/100</b></div>
+   <div class="kv"><span>Lealdade constitucional das Forças Armadas</span><b>${Math.round(CS(S).militar)}/100</b></div>
+   <div class="kv"><span>Aprovação</span><b>${Math.round(S.approval)}%</b></div>
+   <div class="kv"><span>Probabilidade de sucesso</span><b class="neg">${fmt(golpeProb() * 100, 0)}%</b></div>
+   <div class="row"><button class="sm2" data-act="closeModal">Recuar</button><button class="sm2 danger" data-act="golpeGo">Avançar</button></div>`);
+}
+function golpeGo() {
+  const C = CS(S);
+  const ok = Math.random() < golpeProb();
+  if (!ok) {
+    const how = C.militar > 60 ? 'Os chefes militares declaram que as Forças Armadas «cumprem a Constituição» e não obedecem.' : 'Parte das Forças Armadas hesita, mas a GNR e a PSP recusam-se a dispersar as manifestações.';
+    S.over = { kind: 'golpe', how };
+    return gameOver();
+  }
+  C.regime = 'autoritario'; C.repressao = 40; C.estab = 55; C.militar = clamp(C.militar - 20, 0, 100);
+  S.seats = {}; S.approval = clamp(S.approval - 15, 3, 85);
+  S.e.rating = Math.max(0, S.e.rating - 3);
+  S.shock.growth -= 2; S.shock.fdi -= 15;
+  S.news.unshift({ y: S.year, t: 'Constituição suspensa. Assembleia dissolvida e eleições adiadas sem data. Bruxelas ativa o artigo 7.º', tone: 'bad' });
+  modal(`<div class="evq">${S.year}</div><h2>O golpe triunfou</h2>
+   <p>Governas por decreto. O parlamento foi dissolvido e não há data para eleições.</p>
+   <ul class="sm"><li><b>União Europeia:</b> abre o procedimento do artigo 7.º do Tratado (suspensão do direito de voto) e congela fundos europeus — perdes ≈1,5% do PIB por ano.</li>
+   <li><b>Mercados:</b> o rating cai três degraus e os juros disparam.</li><li><b>Investimento estrangeiro:</b> colapsa. Turistas e empresas evitam o país.</li>
+   <li><b>Emigração:</b> dispara, sobretudo entre os jovens qualificados. A imigração quase para.</li>
+   <li><b>Estabilidade do regime:</b> depende do medo (repressão), da economia e da lealdade das Forças Armadas. Abaixo de certo nível, arriscas uma revolução — como a 25 de Abril de 1974.</li></ul>
+   <button class="big" data-act="closeModal">Continuar</button>`, 'wide');
+  save();
+}
+function regimeTab() {
+  const C = CS(S);
+  const risk = revolutionRisk();
+  return `<div class="card danger-zone"><h3>Regime autoritário · ${S.year}</h3>
+   <p>Não há parlamento, nem eleições, nem votação do orçamento. Mas a economia, a emigração e o isolamento internacional continuam a contar — e decidem quanto tempo o regime dura.</p>
+   <div class="meter"><span>Estabilidade do regime</span><div class="qt"><div class="qf ${C.estab < 35 ? 'bad' : C.estab < 55 ? 'warn' : 'good'}" style="width:${C.estab}%"></div></div><b>${Math.round(C.estab)}</b></div>
+   <div class="meter"><span>Repressão (polícia política, censura)</span><div class="qt"><div class="qf bad" style="width:${C.repressao}%"></div></div><b>${Math.round(C.repressao)}</b></div>
+   <div class="meter"><span>Lealdade constitucional das Forças Armadas</span><div class="qt"><div class="qf good" style="width:${C.militar}%"></div></div><b>${Math.round(C.militar)}</b></div>
+   <div class="meter"><span>Sanções internacionais</span><div class="qt"><div class="qf bad" style="width:${C.sancoes * 20}%"></div></div><b>${fmt(C.sancoes, 1)}</b></div>
+   <p>Risco de revolução no fim deste ano: <b class="neg">${fmt(risk * 100, 0)}%</b></p>
+   <div class="row">
+    <button class="sm2" data-act="repress" data-v="15">Reforçar a repressão</button>
+    <button class="sm2" data-act="repress" data-v="-15">Aliviar (abertura controlada)</button>
+    <button class="sm2" data-act="purge">Purgar oficiais (−20 de capital)</button>
+    <button class="sm2 danger" data-act="transicao">Convocar eleições livres</button>
+   </div>
+   <details class="info"><summary>Aprender: como caiu o Estado Novo</summary><p>O regime de Salazar e Caetano durou de 1933 a 1974, com censura, polícia política (PIDE), presos políticos e uma guerra colonial em três frentes. Foi derrubado a 25 de Abril de 1974 por oficiais do Movimento das Forças Armadas, com enorme apoio popular. Dois anos depois foi aprovada a Constituição democrática. Regimes autoritários dependem sobretudo da lealdade das forças armadas e da capacidade de garantir prosperidade; quando ambas falham, caem.</p></details>
+  </div>`;
+}
+function revolutionRisk() { const C = CS(S); return clamp((50 - C.estab) / 70 + (C.militar - 50) / 250, 0.02, 0.7); }
+function repress(v) {
+  const C = CS(S);
+  C.repressao = clamp(C.repressao + v, 0, 100);
+  if (v > 0) { C.sancoes = Math.min(5, C.sancoes + 0.3); S.approval = clamp(S.approval - 3, 3, 85); C.militar = clamp(C.militar + 3, 0, 100); S.news.unshift({ y: S.year, t: 'Regime reforça a censura e prende dirigentes da oposição. Vaga de emigração.', tone: 'bad' }); }
+  else { S.approval = clamp(S.approval + 2, 3, 85); S.news.unshift({ y: S.year, t: 'Regime liberta presos políticos e alivia a censura.', tone: 'neutral' }); }
+  C.estab = clamp(C.estab + (v > 0 ? 6 : -4), 0, 100);
+  render(); save();
+}
+function purge() { const C = CS(S); if (S.capital < 20) return; S.capital -= 20; C.militar = clamp(C.militar - 15, 0, 100); C.estab = clamp(C.estab + 3, 0, 100); S.news.unshift({ y: S.year, t: 'Dezenas de oficiais passados à reserva. Descontentamento nos quartéis.', tone: 'bad' }); render(); save(); }
+function transicao() {
+  S.over = { kind: 'transicao' };
+  gameOver();
+}
+
+/* =================== INTERFACE =================== */
+let S = null;
+const SAVE_KEY = 'saobento_v1';
+const $ = (sel) => document.querySelector(sel);
+const bn = (x) => fmt(x, 1) + ' mM€';
+const pct = (x, d = 1) => fmt(x, d) + '%';
+const sgn = (x, d = 1) => (x > 0 ? '+' : x < 0 ? '−' : '') + fmt(Math.abs(x), d);
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const EDIT = () => S && S.phase === 'budget';
+const VIEW = () => (EDIT() ? S.Pdraft : S.P);
+
+function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { } }
+function loadSave() { try { const t = localStorage.getItem(SAVE_KEY); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
+function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { } }
+
+function getPath(o, p) { return p.split('.').reduce((a, k) => a[k], o); }
+function setPath(o, p, v) { const ks = p.split('.'); const last = ks.pop(); const t = ks.reduce((a, k) => a[k], o); t[last] = v; }
+
+function playerParty() {
+  if (S.cfg.party === 'NEW') return { id: 'NEW', name: S.cfg.name, short: S.cfg.short, color: S.cfg.color, econ: S.cfg.econ, imm: S.cfg.imm };
+  return PARTIES.find(p => p.id === S.cfg.party);
+}
+function allParties() { const l = PARTIES.slice(); if (S.cfg.party === 'NEW') l.push(playerParty()); return l.sort((a, b) => a.econ - b.econ); }
+function partyById(id) { return allParties().find(p => p.id === id); }
+
+function projDraft() {
+  const P = VIEW();
+  const keep = S.Pprev; if (EDIT()) S.Pprev = S.P;
+  const r = simulate(S, P, true);
+  S.Pprev = keep;
+  return r;
+}
+
+/* ---------- gráficos simples ---------- */
+function lineChart(key, opt) {
+  const h = S.history; const W = 300, H = 120, L = 34, R = 10, T = 12, B = 20;
+  const vals = h.map(x => x[key]);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (opt.ref !== undefined) { lo = Math.min(lo, opt.ref); hi = Math.max(hi, opt.ref); }
+  if (hi - lo < (opt.minSpan || 2)) { const m = (hi + lo) / 2; lo = m - (opt.minSpan || 2) / 2; hi = m + (opt.minSpan || 2) / 2; }
+  const pad = (hi - lo) * 0.12; lo -= pad; hi += pad;
+  const x = (i) => L + (h.length === 1 ? (W - L - R) / 2 : i * (W - L - R) / (h.length - 1));
+  const y = (v) => T + (hi - v) / (hi - lo) * (H - T - B);
+  const d = vals.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ');
+  const f = opt.fmt || ((v) => fmt(v));
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="${esc(opt.title)}">`;
+  s += `<line x1="${L}" x2="${W - R}" y1="${y(lo + pad)}" y2="${y(lo + pad)}" class="grid"/><line x1="${L}" x2="${W - R}" y1="${y(hi - pad)}" y2="${y(hi - pad)}" class="grid"/>`;
+  s += `<text x="${L - 4}" y="${y(hi - pad) + 3}" class="ax" text-anchor="end">${f(hi - pad)}</text><text x="${L - 4}" y="${y(lo + pad) + 3}" class="ax" text-anchor="end">${f(lo + pad)}</text>`;
+  if (opt.ref !== undefined) s += `<line x1="${L}" x2="${W - R}" y1="${y(opt.ref)}" y2="${y(opt.ref)}" class="refl"/><text x="${W - R}" y="${y(opt.ref) - 3}" class="ax" text-anchor="end">${esc(opt.refLabel || f(opt.ref))}</text>`;
+  s += `<path d="${d}" class="ln"/>`;
+  vals.forEach((v, i) => { s += `<g class="pt"><circle cx="${x(i)}" cy="${y(v)}" r="9" class="hit"/><circle cx="${x(i)}" cy="${y(v)}" r="3.2" class="dot"/><title>${h[i].y}: ${f(v)}</title></g>`; });
+  s += `<text x="${L}" y="${H - 5}" class="ax">${h[0].y}</text><text x="${W - R}" y="${H - 5}" class="ax" text-anchor="end">${h[h.length - 1].y}</text></svg>`;
+  return `<div class="card chartcard"><div class="ct">${esc(opt.title)}</div><div class="cv">${f(vals[vals.length - 1])}</div>${s}</div>`;
+}
+
+function hemicycle(groups, size = 1) {
+  const total = groups.reduce((a, g) => a + g.n, 0); if (!total) return '';
+  const rows = 8, rMin = 42, rMax = 112;
+  const radii = [...Array(rows)].map((_, i) => rMin + (rMax - rMin) * i / (rows - 1));
+  const sr = radii.reduce((a, b) => a + b, 0);
+  const counts = radii.map(r => Math.round(total * r / sr));
+  counts[rows - 1] += total - counts.reduce((a, b) => a + b, 0);
+  const pts = [];
+  radii.forEach((r, i) => { const n = counts[i]; for (let k = 0; k < n; k++) { const a = n > 1 ? Math.PI - Math.PI * k / (n - 1) : Math.PI / 2; pts.push({ a, x: 122 + r * Math.cos(a), y: 120 - r * Math.sin(a) }); } });
+  pts.sort((p, q) => q.a - p.a);
+  let s = `<svg viewBox="0 0 244 126" class="hemi">`, idx = 0;
+  for (const g of groups) for (let k = 0; k < g.n; k++) { const p = pts[idx++]; s += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.4" fill="${g.color}"${g.op ? ` opacity="${g.op}"` : ''}><title>${esc(g.label)}</title></circle>`; }
+  s += `<text x="122" y="112" text-anchor="middle" class="hemin">${total}</text></svg>`;
+  return s;
+}
+
+/* ---------- controlos ---------- */
+function ctl(path, label, min, max, step, f, info) {
+  const v = getPath(VIEW(), path);
+  return `<div class="ctl"><div class="ctlh"><label>${label}</label><b data-val="${path}">${f(v)}</b></div>
+  <input type="range" min="${min}" max="${max}" step="${step}" value="${v}" data-path="${path}" data-fmt="${f === pct ? 'pct' : ''}" ${EDIT() ? '' : 'disabled'} aria-label="${esc(label)}">
+  ${info ? `<details class="info"><summary>O que é isto?</summary><p>${info}</p></details>` : ''}</div>`;
+}
+function toggle(path, label, info) {
+  const v = getPath(VIEW(), path);
+  return `<div class="ctl tg"><label class="sw"><input type="checkbox" data-path="${path}" ${v ? 'checked' : ''} ${EDIT() ? '' : 'disabled'}><span></span>${label}</label>${info ? `<details class="info"><summary>O que é isto?</summary><p>${info}</p></details>` : ''}</div>`;
+}
+const FMTS = {};
+function regFmt(path, f) { FMTS[path] = f; return f; }
+
+function lockNote() {
+  if (EDIT()) return `<div class="note ok">📝 Estás a preparar o <b>Orçamento do Estado para ${S.year}</b>. As alterações só entram em vigor se o parlamento o aprovar. Os valores pré-preenchidos são «política inalterada» e o que já está previsto na lei.${S.year === 2027 ? '<br>⚠️ <b>O PRR acabou em 2026</b>: as subvenções europeias caem ~2,4 mM€ e o investimento público pré-preenchido desce 2,5 mM€. Se quiseres manter o investimento, tens de o pagar com dinheiro nacional.' : ''}</div>`;
+  return `<div class="note">🔒 Impostos e despesas só se alteram no Orçamento do Estado (4.º trimestre). Agora estás a ver as regras em vigor em ${S.year}.</div>`;
+}
+
+/* ---------- caixa de projeção ---------- */
+function projBox() {
+  const r = projDraft();
+  const v = voteOE(S, VIEW(), r);
+  const sd = r.saldoPct;
+  const ttl = EDIT() ? `Projeção do OE ${S.year}` : `Estimativa para ${S.year}`;
+  return `<div class="proj"><div class="projh">${ttl}<span class="mut"> · cenário central, sem acontecimentos</span></div>
+  <div class="pg">
+   <div><span>Receita</span><b>${bn(r.f.rev)}</b><i>${pct(r.revPct)} PIB</i></div>
+   <div><span>Despesa</span><b>${bn(r.f.exp)}</b><i>${pct(r.expPct)} PIB</i></div>
+   <div class="${sd < -3 ? 'bad' : sd < 0 ? 'warn' : 'good'}"><span>Saldo</span><b>${sgn(sd)}% PIB</b><i>${sd < -3 ? '⚠ acima do limite UE de 3%' : sd < 0 ? 'défice' : 'excedente'}</i></div>
+   <div class="${r.debtRatio > S.e.debtRatio ? 'warn' : 'good'}"><span>Dívida</span><b>${pct(r.debtRatio)}</b><i>${sgn(r.debtRatio - S.e.debtRatio)} p.p.</i></div>
+   <div><span>PIB real</span><b>${sgn(r.g)}%</b><i>inflação ${pct(r.infl)}</i></div>
+   <div><span>Desemprego</span><b>${pct(r.u)}</b><i>${sgn(r.u - S.e.u)} p.p.</i></div>
+  </div>
+  ${EDIT() ? `<div class="vprev ${v.pass ? 'good' : 'bad'}">🏛️ Previsão de votação: <b>${v.favor}</b> a favor · ${v.abst} abstenções · <b>${v.contra}</b> contra → ${v.pass ? 'passa' : 'chumba'}</div>` : ''}
+  </div>`;
+}
+
+/* ---------- separadores ---------- */
+const TABS = [['painel', '📊', 'Painel'], ['orcamento', '💶', 'Orçamento'], ['impostos', '🧾', 'Impostos'], ['estado', '🏥', 'Estado e social'], ['migracao', '🌍', 'Imigração e economia'], ['reformas', '🛠️', 'Reformas'], ['parlamento', '🏛️', 'Parlamento'], ['constituicao', '⚖️', 'Constituição'], ['aprender', '📚', 'Aprender']];
+
+function render() {
+  if (!S) return;
+  const pp = playerParty();
+  const phaseLbl = { events: `${S.year} · ${S.evIdx + 1}.º trimestre`, close: `${S.year} · fim do ano`, budget: `Out. ${S.year - 1} · OE ${S.year}`, election: `Eleições legislativas`, over: 'Fim' }[S.phase];
+  $('#app').innerHTML = `
+  <header class="top"><div class="flag"></div>
+   <div class="brand"><div class="t">São Bento</div><div class="s">Simulador de Governo · ${esc(pp.short)} · ${AUTO(S) ? '<b class="neg">regime autoritário</b>' : S.mandate + '.º mandato'}</div></div>
+   <div class="hstats">
+    <div title="Data e fase"><span>Data</span><b>${phaseLbl}</b></div>
+    <div title="Aprovação do governo"><span>Aprovação</span><b class="${S.approval < 30 ? 'neg' : S.approval > 45 ? 'pos' : ''}">${Math.round(S.approval)}%</b></div>
+    <div title="Capital político para reformas e negociações"><span>Capital</span><b>${Math.round(S.capital)}</b></div>
+    <div title="Rating da República"><span>Rating</span><b>${RATINGS[S.e.rating]}</b></div>
+   </div></header>
+  <nav class="tabs">${TABS.map(t => `<button data-tab="${t[0]}" class="${S.tab === t[0] ? 'on' : ''}"><span>${t[1]}</span>${t[2]}</button>`).join('')}</nav>
+  <main id="main">${TABV[S.tab]()}</main>
+  <footer class="bar">${actionBar()}</footer>
+  <div id="modal"></div>`;
+}
+function rerenderMain() { const m = $('#main'); if (m) m.innerHTML = TABV[S.tab](); }
+function refreshLive(skip) { document.querySelectorAll('[data-live]').forEach(el => { if (el.dataset.live !== skip) el.innerHTML = LIVE[el.dataset.live](); }); }
+
+function actionBar() {
+  const s = S.phase;
+  if (s === 'events') return `<div class="bm">Acontecimento ${S.evIdx + 1} de 3 do ano ${S.year}</div><button class="big" data-act="event">Ver o que aconteceu ▸</button>`;
+  if (s === 'close') return `<div class="bm">O ano ${S.year} terminou. O INE vai publicar as contas.</div><button class="big" data-act="close">Fechar o ano e ver resultados ▸</button>`;
+  if (s === 'budget') return AUTO(S) ? `<div class="bm">Sem parlamento: o orçamento é aprovado por decreto.</div><button class="big" data-act="submit">Decretar o orçamento de ${S.year} ▸</button>` : `<div class="bm">Ajusta impostos e despesas nos separadores e submete o OE ${S.year}.</div><button class="big" data-act="submit">Submeter OE ${S.year} ao Parlamento ▸</button>`;
+  if (s === 'election') return `<div class="bm">${S.flags.early ? 'Eleições antecipadas convocadas pelo Presidente.' : 'Fim da legislatura.'}</div><button class="big" data-act="election">Ir a votos ▸</button>`;
+  return `<button class="big" data-act="newgame">Novo jogo</button>`;
+}
+
+const TABV = {};
+const LIVE = {};
+LIVE.proj = projBox;
+
+TABV.painel = () => {
+  const e = S.e, h = S.history, last = h[h.length - 1];
+  const tiles = [
+    ['PIB', bn(e.gdp), `${fmt(e.gdp / e.pop * 1000, 0)} € por habitante`],
+    ['Crescimento real', sgn(last.g) + '%', `ano ${last.y}`],
+    ['Inflação', pct(e.infl), 'objetivo BCE: 2%'],
+    ['Desemprego', pct(e.u), `${fmt(e.lf * e.u / 100 * 1000, 0)} mil pessoas`],
+    ['Saldo orçamental', sgn(e.saldoPct) + '% PIB', e.saldoPct < -3 ? '⚠ limite UE ultrapassado' : 'limite UE: −3%'],
+    ['Dívida pública', pct(e.debtRatio) + ' PIB', bn(e.debt)],
+    ['Juro médio da dívida', pct(e.avgRate, 2), `novas emissões ~${pct(BUND + SPREAD[RATINGS[e.rating]], 2)}`],
+    ['População', fmt(e.pop, 2) + ' M', `${fmt(e.foreign / e.pop * 100)}% estrangeiros`],
+    ['Salário médio bruto', fmt(e.avgWage, 0) + ' €', `mediano ${fmt(e.medianWage, 0)} €`],
+    ['Salário mínimo', fmt(S.P.smn, 0) + ' €', `${fmt(S.P.smn / e.medianWage * 100, 0)}% do mediano`],
+    ['Função pública', fmt(e.N, 0) + ' mil', 'trabalhadores'],
+    ['Investimento estrangeiro', fmt(e.fdi, 0) + '/100', `≈ ${bn(4 + 0.15 * (e.fdi - 50))} por ano`]
+  ];
+  const Q = [['saude', 'Saúde (SNS)'], ['educacao', 'Educação'], ['habitacao', 'Habitação acessível'], ['justica', 'Justiça'], ['seguranca', 'Segurança'], ['infra', 'Infraestruturas'], ['ciencia', 'Ciência'], ['integracao', 'Integração de imigrantes'], ['burocracia', 'Eficiência do Estado'], ['ambiente', 'Ambiente'], ['defesa', 'Defesa']];
+  return `<section class="grid tiles">${tiles.map(t => `<div class="tile"><span>${t[0]}</span><b>${t[1]}</b><i>${t[2]}</i></div>`).join('')}</section>
+  <div data-live="proj">${projBox()}</div>
+  <h2>Evolução</h2>
+  <section class="grid charts">
+   ${lineChart('g', { title: 'Crescimento real do PIB (%)', ref: 0, refLabel: '0%' })}
+   ${lineChart('u', { title: 'Taxa de desemprego (%)' })}
+   ${lineChart('infl', { title: 'Inflação (%)', ref: 2, refLabel: 'BCE 2%' })}
+   ${lineChart('saldo', { title: 'Saldo orçamental (% PIB)', ref: -3, refLabel: 'limite −3%' })}
+   ${lineChart('debt', { title: 'Dívida pública (% PIB)', ref: 60, refLabel: 'referência 60%', minSpan: 10 })}
+   ${lineChart('appr', { title: 'Aprovação do governo (%)', minSpan: 10, fmt: v => fmt(v, 0) })}
+  </section>
+  <div class="two">
+   <div class="card"><h3>Qualidade dos serviços e do país</h3>${Q.map(([k, l]) => qbar(l, S.q[k])).join('')}
+    <p class="mut sm">Índices 0–100. Dependem da despesa real por habitante, dos funcionários, dos salários e das reformas. Mudam devagar: 35% da distância ao alvo por ano.</p></div>
+   <div class="card"><h3>Contexto internacional</h3>${worldBox()}</div>
+  </div>
+  <div class="two">
+   <div class="card"><h3>Notícias</h3>${S.news.length ? S.news.slice(0, 10).map(n => `<div class="news ${n.tone}"><span>${n.y}</span>${esc(n.t)}</div>`).join('') : '<p class="mut">Ainda sem notícias. O primeiro ano começou.</p>'}</div>
+  </div>`;
+};
+function worldBox() {
+  const W = S.world || WORLD0;
+  const lvl = (v, a, b) => v < a ? 'good' : v < b ? 'warn' : 'bad';
+  return `<div class="simg">
+   <div><span>Taxa de juro do BCE</span><b>${pct(W.ecb, 2)}</b><i>${W.ecb > 3 ? 'juros altos: prestações da casa sobem' : W.ecb < 1.5 ? 'juros baixos: crédito barato' : 'nível neutro'}</i></div>
+   <div><span>Petróleo (Brent)</span><b class="${lvl(W.oil, 80, 110) === 'bad' ? 'neg' : ''}">${fmt(W.oil, 0)} $/barril</b><i>${W.oil > 110 ? 'choque energético' : W.oil > 85 ? 'preço alto' : 'normal'}</i></div>
+   <div><span>Crescimento da zona euro</span><b class="${W.euroG < 0 ? 'neg' : ''}">${sgn(W.euroG)}%</b><i>${W.euroG < 0 ? 'recessão na Europa' : 'principais clientes'}</i></div>
+   <div><span>Inflação na zona euro</span><b class="${W.euInfl > 3.5 ? 'neg' : ''}">${pct(W.euInfl)}</b><i>objetivo do BCE: 2%</i></div>
+  </div><p class="mut sm">Portugal é uma pequena economia aberta: não controla a política monetária (está no euro), importa quase toda a energia e exporta sobretudo para a Europa. Guerras e crises lá fora chegam cá pelos preços, pelos juros e pelas exportações.</p>`;
+}
+function qbar(l, v) { const c = v < 35 ? 'bad' : v < 55 ? 'warn' : 'good'; return `<div class="qb"><span>${l}</span><div class="qt"><div class="qf ${c}" style="width:${clamp(v, 0, 100)}%"></div></div><b>${Math.round(v)}</b></div>`; }
+
+TABV.orcamento = () => {
+  const P = VIEW(); const r = projDraft();
+  const revRows = Object.entries(r.f.R).sort((a, b) => b[1] - a[1]);
+  const expRows = Object.entries(r.f.D).filter(([k]) => !(k in P.spend) && k !== 'spendAima').concat([['spendAima', r.f.D.spendAima]]).sort((a, b) => b[1] - a[1]);
+  const mx = Math.max(...revRows.map(x => x[1]), ...Object.values(r.f.D));
+  const bar = (l, v, cls) => `<div class="hb"><span>${l}</span><div class="ht"><div class="hf ${cls}" style="width:${v / mx * 100}%"></div></div><b>${fmt(v)}</b></div>`;
+  const prevP = EDIT() ? S.P : S.Pprev;
+  const infl = EDIT() ? S.e.infl : r.infl;
+  const envs = Object.keys(P.spend).map(k => {
+    const v = P.spend[k], pv = prevP.spend[k] || v; const ch = (v / pv - 1) * 100, real = ((1 + ch / 100) / (1 + infl / 100) - 1) * 100;
+    regFmt('spend.' + k, (x) => bn(x));
+    return `<div class="ctl"><div class="ctlh"><label>${SPEND_LABELS[k]}</label><b data-val="spend.${k}">${bn(v)}</b></div>
+     <input type="range" min="0" max="${Math.max(2, Math.round(BASE_SPEND[k] * 2.5))}" step="0.1" value="${v}" data-path="spend.${k}" ${EDIT() ? '' : 'disabled'} aria-label="${esc(SPEND_LABELS[k])}">
+     <div class="sub" data-live="env_${k}">${envSub(k)}</div></div>`;
+  }).join('');
+  Object.keys(P.spend).forEach(k => LIVE['env_' + k] = () => envSub(k));
+  return `${lockNote()}<div data-live="proj">${projBox()}</div>
+  <div class="two">
+   <div class="card"><h3>De onde vem o dinheiro <span class="mut">(mil milhões €, projeção)</span></h3><div data-live="revbars">${revRows.map(([k, v]) => bar(REV_LABELS[k], v, 'rev')).join('')}</div>
+    <p class="mut sm">Os impostos alteram-se no separador «Impostos». As «outras receitas» incluem os fundos europeus — atenção ao fim das subvenções do PRR em 2026.</p></div>
+   <div class="card"><h3>Despesas que não controlas diretamente</h3>${expRows.map(([k, v]) => bar(EXP_LABELS[k] || 'AIMA e integração', v, 'exp')).join('')}
+    <p class="mut sm">Salários dependem do n.º de funcionários e aumentos; pensões da atualização anual e do envelhecimento; juros da dívida e do rating; o subsídio de desemprego sobe sozinho em crise (estabilizador automático).</p></div>
+  </div>
+  <div class="card"><h3>Envelopes de despesa por programa</h3>
+   ${EDIT() ? `<div class="row"><button class="sm2" data-act="indexAll">Manter peso no PIB (+${fmt(clamp(S.e.infl + S.e.g, 0, 10))}%)</button><button class="sm2" data-act="freezeAll">Congelar tudo (corte real)</button></div>` : ''}
+   <div class="ctls">${envs}</div></div>`;
+};
+function envSub(k) {
+  const P = VIEW(), prevP = EDIT() ? S.P : S.Pprev; const v = P.spend[k], pv = prevP.spend[k] || v;
+  const ch = (v / pv - 1) * 100, real = ((1 + ch / 100) / (1 + S.e.infl / 100) - 1) * 100;
+  return `${sgn(ch)}% vs ano anterior · <span class="${real < -0.5 ? 'neg' : real > 0.5 ? 'pos' : ''}">${sgn(real)}% em termos reais</span>`;
+}
+LIVE.revbars = () => { const r = projDraft(); const mx = Math.max(...Object.values(r.f.R), ...Object.values(r.f.D)); return Object.entries(r.f.R).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="hb"><span>${REV_LABELS[k]}</span><div class="ht"><div class="hf rev" style="width:${v / mx * 100}%"></div></div><b>${fmt(v)}</b></div>`).join(''); };
+
+TABV.impostos = () => {
+  const P = VIEW();
+  regFmt('irc', pct); regFmt('ivaN', (v) => fmt(v, 0) + '%'); regFmt('ivaI', (v) => fmt(v, 0) + '%'); regFmt('ivaR', (v) => fmt(v, 0) + '%');
+  regFmt('tsuE', (v) => fmt(v, 2) + '%'); regFmt('tsuT', (v) => fmt(v, 1) + '%'); regFmt('isp', (v) => fmt(v, 0) + '% do atual'); regFmt('pat', (v) => fmt(v, 0) + '% do atual'); regFmt('irs.index', (v) => sgn(v) + '%');
+  regFmt('tax.heranca', (v) => v ? fmt(v, 0) + '%' : 'não existe'); regFmt('tax.fortuna', (v) => v ? fmt(v, 1) + '% ao ano' : 'não existe'); regFmt('tax.carbono', (v) => v ? '+' + fmt(v, 0) + ' €/t' : 'só a atual'); regFmt('tax.turistica', (v) => v ? fmt(v, 1) + ' €' : 'não existe'); regFmt('tax.capital', (v) => fmt(v, 0) + '%');
+  return `${lockNote()}<div data-live="proj">${projBox()}</div>
+  <div class="card"><h3>IRS — Imposto sobre o Rendimento das Pessoas Singulares</h3>
+   <p class="mut sm">Cada fatia do rendimento coletável paga a taxa do seu escalão. Experimenta e vê o efeito na receita e na família típica.</p>
+   ${EDIT() ? ctl('irs.index', 'Atualização dos limites dos escalões', -2, 10, 0.1, FMTS['irs.index'], 'Se os escalões sobem menos do que os salários, há «arrasto fiscal»: as pessoas pagam mais IRS sem decisão explícita. O Governo propôs 3,88% para 2027.') : ''}
+   <div data-live="irstable">${irsTable()}</div>
+   ${toggle('irs.jovem', 'IRS Jovem (isenção parcial até aos 35 anos)', 'Custa cerca de 650 M€ por ano. Reduz a emigração jovem qualificada no jogo, mas cria desigualdade entre gerações com o mesmo salário.')}
+   ${toggle('irs.solid', 'Taxa adicional de solidariedade (2,5% > 80 mil €; 5% > 250 mil €)', 'Criada em 2012 na crise. Rende pouco mas é simbólica.')}
+  </div>
+  <div class="card"><h3>Outros impostos possíveis</h3><p class="mut sm">Impostos que existem noutros países (ou existiram em Portugal) e que podes criar ou mexer. Cada um tem receita, efeitos económicos e uma reação política diferente.</p>
+   <div class="ctls">
+    ${ctl('tax.heranca', 'Imposto sobre heranças acima de 1 M€', 0, 40, 1, FMTS['tax.heranca'], 'Portugal aboliu o imposto sucessório em 2004 (hoje há só 10% de Imposto do Selo para herdeiros que não sejam cônjuges ou filhos). Em Espanha, França ou Alemanha existe. Defensores: reduz desigualdade herdada. Críticos: tributa riqueza já tributada e incentiva a fuga de capitais.')}
+    ${ctl('tax.fortuna', 'Imposto sobre grandes fortunas (> 3 M€)', 0, 3, 0.1, FMTS['tax.fortuna'], 'Só Espanha, Noruega e Suíça mantêm impostos sobre a riqueza na Europa; muitos países aboliram-nos por renderem pouco e levarem os mais ricos a mudar de país. O AIMI (adicional ao IMI) é uma versão limitada ao imobiliário.')}
+    ${ctl('tax.carbono', 'Taxa de carbono adicional (€ por tonelada de CO₂)', 0, 150, 5, FMTS['tax.carbono'], 'Portugal já cobra um adicionamento de carbono no ISP, ligado ao preço do mercado europeu de emissões. Uma taxa maior reduz emissões e gera receita, mas sobe preços e pesa mais no interior, onde se depende do carro.')}
+    ${ctl('tax.turistica', 'Taxa turística nacional (€ por noite)', 0, 5, 0.5, FMTS['tax.turistica'], 'Lisboa, Porto e outros concelhos já cobram 2–4 € por noite. Uma taxa nacional financia habitação e serviços, mas encarece o destino.')}
+    ${ctl('tax.capital', 'Taxa sobre juros, dividendos e mais-valias', 15, 45, 1, FMTS['tax.capital'], 'A taxa liberatória é de 28%. Subi-la aproxima a tributação do capital da do trabalho, mas o capital é móvel e pode sair do país.')}
+   </div>
+   ${toggle('tax.windfall', 'Contribuição extraordinária sobre banca e energia (≈300 M€)', 'Existem desde a crise de 2011–14 (CESE na energia, contribuição sobre o setor bancário). São populares, mas as empresas contestam-nas em tribunal e afastam investimento.')}
+  </div>
+  <div class="two">
+   <div class="card"><h3>Empresas e consumo</h3>
+    ${ctl('irc', 'IRC — taxa geral', 10, 30, 0.5, pct, 'Lei 64/2025: 19% (2026), 18% (2027), 17% (2028). Cada ponto custa ~300 M€ de receita no imediato, mas atrai investimento e alarga a base.')}
+    ${ctl('ivaN', 'IVA — taxa normal', 15, 27, 1, FMTS.ivaN, 'A taxa máxima na UE é a da Hungria (27%). Portugal tem 23% no continente, 22% na Madeira e 16% nos Açores.')}
+    ${ctl('ivaI', 'IVA — taxa intermédia (restauração…)', 6, 23, 1, FMTS.ivaI)}
+    ${ctl('ivaR', 'IVA — taxa reduzida (bens essenciais)', 0, 13, 1, FMTS.ivaR, 'Desde 2023 houve IVA zero temporário num cabaz de alimentos essenciais.')}
+    ${ctl('isp', 'ISP e impostos especiais (nível)', 60, 140, 1, FMTS.isp, 'Combustíveis, tabaco, álcool, bebidas açucaradas e veículos.')}
+    ${ctl('pat', 'Impostos sobre o património (IMI, IMT, AIMI)', 50, 160, 1, FMTS.pat, 'Receita sobretudo das autarquias. Mexer aqui afeta o mercado da habitação e as finanças locais.')}
+   </div>
+   <div class="card"><h3>Trabalho — Segurança Social (TSU)</h3>
+    ${ctl('tsuE', 'TSU da entidade empregadora', 15, 30, 0.25, FMTS.tsuE, 'Baixar a TSU das empresas reduz o custo do trabalho e ajuda o emprego, mas cria um buraco na Segurança Social que tem de ser compensado.')}
+    ${ctl('tsuT', 'TSU do trabalhador', 7, 14, 0.5, FMTS.tsuT)}
+    <h3 style="margin-top:18px">Simulador: quanto paga um trabalhador?</h3>
+    <div class="ctl"><div class="ctlh"><label>Salário bruto mensal</label><b id="simv">${fmt(S.sim || 1500, 0)} €</b></div><input type="range" min="870" max="8000" step="10" value="${S.sim || 1500}" id="simr" aria-label="Salário bruto mensal"></div>
+    <div data-live="irssim">${irsSim()}</div>
+   </div>
+  </div>`;
+};
+function irsTable() {
+  const P = VIEW(), ref = baseP();
+  let lo = 0;
+  return `<table class="tbl"><thead><tr><th>Escalão</th><th>Rendimento coletável</th><th>Taxa</th><th class="mut">2026 (lei)</th></tr></thead><tbody>${P.irs.rates.map((t, i) => {
+    const hi = P.irs.limits[i]; const rng = i < 8 ? `${fmt(lo, 0)} € – ${fmt(hi, 0)} €` : `mais de ${fmt(lo, 0)} €`; lo = hi;
+    return `<tr><td>${i + 1}.º</td><td>${rng}</td><td><input type="number" class="num" min="0" max="75" step="0.1" value="${t}" data-path="irs.rates.${i}" ${EDIT() ? '' : 'disabled'} aria-label="Taxa do ${i + 1}.º escalão"> %</td><td class="mut">${fmt(ref.irs.rates[i])}%</td></tr>`;
+  }).join('')}</tbody></table>`;
+}
+function irsSim() {
+  const P = VIEW(); const m = S.sim || 1500; const W = S.e.avgWage / 1650;
+  const anual = m * 14, ssT = anual * P.tsuT / 100, ded = Math.max(DED_ESP * W, ssT);
+  const col = Math.max(0, anual - ded);
+  const calc = (PP) => { const prog = irsProg(col, PP.irs.rates, PP.irs.limits) + (PP.irs.solid ? irsSolid(col) : 0); return Math.max(0, Math.min(Math.max(0, prog - 250), anual - PP.smn * 14)); };
+  const irs = calc(P), irsL = calc(baseP());
+  const liq = anual - ssT - irs; const custo = anual * (1 + P.tsuE / 100);
+  let marg = 0; for (let i = 0; i < P.irs.limits.length; i++) if (col > P.irs.limits[i]) marg = P.irs.rates[i + 1]; if (col <= P.irs.limits[0]) marg = P.irs.rates[0];
+  const cunha = (custo - liq) / custo * 100;
+  return `<div class="simg">
+   <div><span>Líquido mensal (14 meses)</span><b>${fmt(liq / 14, 0)} €</b></div>
+   <div><span>IRS anual</span><b>${fmt(irs, 0)} €</b><i>${irs !== irsL ? `lei 2026: ${fmt(irsL, 0)} €` : 'igual à lei 2026'}</i></div>
+   <div><span>Taxa efetiva de IRS</span><b>${pct(irs / anual * 100)}</b><i>marginal ${pct(marg)}</i></div>
+   <div><span>Custo total para a empresa</span><b>${fmt(custo / 14, 0)} €/mês</b></div>
+   <div><span>Cunha fiscal</span><b>${pct(cunha)}</b><i>do custo vai para o Estado</i></div>
+  </div><p class="mut sm">Solteiro, sem dependentes, trabalho dependente. Aproximação: dedução específica, 250 € de despesas gerais familiares e mínimo de existência.</p>`;
+}
+LIVE.irssim = irsSim; LIVE.irstable = irsTable;
+
+TABV.estado = () => {
+  regFmt('fpHead', (v) => sgn(v) + '% / ano'); regFmt('fpPay', (v) => sgn(v) + '%'); regFmt('pensUpd', (v) => sgn(v) + '%'); regFmt('smn', (v) => fmt(v, 0) + ' €');
+  const e = S.e;
+  return `${lockNote()}<div data-live="proj">${projBox()}</div>
+  <div class="two">
+   <div class="card"><h3>Função Pública</h3>
+    <div class="kv"><span>Trabalhadores</span><b>${fmt(e.N, 0)} mil</b></div><div class="kv"><span>Custo médio por trabalhador</span><b>${fmt(e.costFP * 1000, 0)} €/ano</b></div>
+    ${ctl('fpHead', 'Variação do número de funcionários', -4, 4, 0.1, FMTS.fpHead, 'Mais médicos, professores e polícias melhoram os serviços, mas cada 1% são ~7 700 pessoas e ~300 M€ por ano, para sempre. Entre 2011 e 2015 a regra era «sai 2, entra 1».')}
+    ${ctl('fpPay', 'Aumento salarial anual', -5, 8, 0.1, FMTS.fpPay, 'O acordo plurianual 2026–2029 prevê ~2,15% por ano (com mínimo em euros). Aumentos abaixo da inflação geram greves e saída de profissionais.')}
+   </div>
+   <div class="card"><h3>Pensões e rendimentos</h3>
+    <div class="kv"><span>Despesa com pensões</span><b>${bn(e.pens)}</b></div>
+    ${ctl('pensUpd', 'Atualização das pensões', -3, 10, 0.1, FMTS.pensUpd, 'A lei manda atualizar com a inflação, mais um bónus se o PIB crescer acima de 2%. O valor pré-preenchido segue (aproximadamente) a fórmula legal. Pensionistas são cerca de 3 milhões de eleitores.')}
+    ${ctl('smn', 'Salário mínimo nacional', 800, 1600, 5, FMTS.smn, 'Acordo de concertação: 970 € em 2027, a caminho de 1 100 € em 2029. Acima de ~90% do salário mediano o desemprego começa a subir no modelo.')}
+    <div class="kv"><span>Salário mínimo / mediano</span><b data-live="smnr">${smnR()}</b></div>
+   </div>
+  </div>
+  <div class="card"><h3>Despesa em defesa</h3><div class="kv"><span>Defesa em % do PIB (critério NATO, aprox.)</span><b>${pct(e.nato || 2)}</b></div><p class="mut sm">Ajusta o envelope de Defesa no separador Orçamento. A NATO pede 3,5% até 2035.</p></div>`;
+};
+function smnR() { const r = VIEW().smn / S.e.medianWage * 100; return `<span class="${r > 90 ? 'neg' : ''}">${fmt(r, 0)}%</span>`; }
+LIVE.smnr = smnR;
+
+TABV.migracao = () => {
+  regFmt('aima', bn); regFmt('integra', bn);
+  const P = VIEW(), e = S.e;
+  const opts = [['aberta', 'Aberta', 'Vistos fáceis, regularização contínua. Mais mão de obra e contribuições; mais pressão na habitação e serviços.'], ['regulada', 'Regulada', 'Vistos de trabalho e procura de emprego com regras claras. Próximo do regime atual.'], ['restritiva', 'Restritiva', 'Quotas apertadas, reagrupamento familiar limitado, mais expulsões.'], ['fechada', 'Muito restritiva', 'Quase só imigração altamente qualificada. A população ativa encolhe.']];
+  return `${lockNote()}<div data-live="proj">${projBox()}</div>
+  <div class="two">
+   <div class="card"><h3>Política migratória</h3>
+    <div class="radios">${opts.map(o => `<label class="rad ${P.imm === o[0] ? 'on' : ''}"><input type="radio" name="imm" value="${o[0]}" data-path="imm" ${P.imm === o[0] ? 'checked' : ''} ${EDIT() ? '' : 'disabled'}><b>${o[1]}</b><span>${o[2]}</span></label>`).join('')}</div>
+    ${ctl('aima', 'Orçamento da AIMA (agência de migrações)', 0.05, 0.6, 0.01, FMTS.aima, 'Com poucos meios, os processos acumulam-se e os imigrantes ficam anos em situação irregular.')}
+    ${ctl('integra', 'Integração (português, mediadores, reconhecimento de diplomas)', 0, 0.5, 0.01, FMTS.integra)}
+   </div>
+   <div class="card"><h3>Demografia</h3>
+    <div class="kv"><span>População residente</span><b>${fmt(e.pop, 2)} milhões</b></div>
+    <div class="kv"><span>Estrangeiros residentes</span><b>${fmt(e.foreign, 2)} M (${fmt(e.foreign / e.pop * 100)}%)</b></div>
+    <div class="kv"><span>Imigração líquida (último ano)</span><b>${fmt(e.netImm * 1000, 0)} mil</b></div>
+    <div class="kv"><span>Emigração de portugueses</span><b>${fmt(e.emig * 1000, 0)} mil</b></div>
+    <div class="kv"><span>Saldo natural (nascimentos − óbitos)</span><b>−35 mil</b></div>
+    <div class="kv"><span>População ativa</span><b>${fmt(e.lf, 2)} M</b></div>
+    <p class="mut sm">Sem imigração, a população portuguesa encolheria ~35 mil pessoas por ano. Mais de metade dos estrangeiros vive em Lisboa e no Algarve; os brasileiros são ~36%.</p>
+   </div>
+  </div>
+  <div class="two">
+   <div class="card"><h3>Atrair investimento e talento</h3>
+    <div class="kv"><span>Índice de atratividade (IDE)</span><b>${fmt(e.fdi, 0)}/100</b></div>
+    ${toggle('ifici', 'IFICI — regime fiscal para profissionais qualificados (20%)', 'Sucessor do regime dos Residentes Não Habituais. Atrai investigadores, engenheiros e startups, mas é visto como injusto face a quem já cá vive.')}
+    ${toggle('golden', 'Vistos gold para imobiliário', 'Acabaram em 2023 para compra de casas (mantêm-se para fundos). Atraem capital mas fazem subir os preços da habitação.')}
+    <p class="mut sm">O IDE depende do IRC, da justiça, da burocracia, das infraestruturas, do rating e da estabilidade política.</p>
+   </div>
+   <div class="card"><h3>Habitação</h3>
+    <div class="kv"><span>Índice de preços das casas (2025 = 100)</span><b>${fmt(e.houseIdx * 100, 0)}</b></div>
+    <div class="kv"><span>Salário médio (2025 = 100)</span><b>${fmt(e.avgWage / 1592 * 100, 0)}</b></div>
+    ${qbar('Acessibilidade', S.q.habitacao)}
+    <p class="mut sm">Para melhorar: mais oferta (habitação pública, IVA 6% na construção, licenciamento rápido) ou menos pressão (procura turística e imigração). Vê o separador Reformas.</p>
+   </div>
+  </div>`;
+};
+
+TABV.reformas = () => {
+  return `<p class="lead">As reformas estruturais custam <b>capital político</b> e muitas vezes dinheiro todos os anos. O efeito chega com atraso — às vezes só no mandato seguinte. Tens <b>${Math.round(S.capital)}</b> pontos de capital.</p>
+  <section class="grid reforms">${REFORMS.map(r => {
+    const done = S.reforms[r.id] !== undefined, blocked = r.excl && S.reforms[r.excl] !== undefined;
+    const tags = [];
+    if (r.cost) tags.push(`💶 ${bn(r.cost)}/ano${r.dur ? ` durante ${r.dur} anos` : ''}`);
+    if (r.once) tags.push(`💰 receita única ${bn(r.once)}`);
+    if (r.ivaConst) tags.push(`💶 −${bn(r.ivaConst)} de receita/ano`);
+    tags.push(r.lag ? `⏳ efeito após ${r.lag} ano${r.lag > 1 ? 's' : ''}` : '⚡ efeito imediato');
+    if (r.appr) tags.push(r.appr > 0 ? `🙂 +${r.appr} aprovação` : `🙁 ${r.appr} aprovação`);
+    return `<div class="card reform ${done ? 'done' : ''}"><h3>${esc(r.name)}</h3><p>${esc(r.txt)}</p><div class="tags">${tags.map(t => `<span>${t}</span>`).join('')}</div>
+    <details class="info"><summary>Aprender</summary><p>${esc(r.learn)}</p></details>
+    ${done ? `<div class="badge">✔ Aprovada em ${S.reforms[r.id]}</div>` : blocked ? '<div class="badge mutb">Incompatível com outra reforma aprovada</div>' : `<button class="sm2" data-act="reform" data-id="${r.id}" ${S.capital < rcap(r) || S.phase === 'over' ? 'disabled' : ''}>Avançar (${rcap(r)} de capital)</button>`}</div>`;
+  }).join('')}</section>`;
+};
+
+TABV.parlamento = () => {
+  if (AUTO(S)) return `<div class="card danger-zone"><h3>Assembleia da República</h3><p>A Assembleia foi dissolvida. O governo legisla por decreto e não há eleições marcadas.</p></div>`;
+  const parties = allParties();
+  const groups = parties.map(p => ({ color: p.color, n: S.seats[p.id] || 0, label: `${p.name}: ${S.seats[p.id] || 0}` }));
+  const pp = playerParty(); const mine = S.seats[pp.id] || 0;
+  const P = VIEW(); const pr = projDraft(); const v = voteOE(S, P, pr);
+  const stL = { favor: 'A favor', abst: 'Abstenção', contra: 'Contra' };
+  return `<div class="two"><div class="card"><h3>Assembleia da República</h3>${hemicycle(groups)}
+   <div class="legend">${parties.map(p => `<span><i style="background:${p.color}"></i>${esc(p.short)} ${S.seats[p.id] || 0}</span>`).join('')}</div>
+   <p>O teu partido tem <b>${mine}</b> de ${nSeats(S)} deputados. ${mine >= majority(S) ? '<b>Maioria absoluta</b>: governas sem depender da oposição.' : `Faltam-te ${majority(S) - mine} para a maioria absoluta. Para aprovar um orçamento basta que os votos a favor superem os contra.`}</p></div>
+   <div class="card"><h3>Posições e relação com o governo</h3>
+   <p class="mut sm">Os partidos votam segundo a distância entre as tuas políticas e as suas posições (eixo económico e migratório), a relação contigo e as concessões feitas. Posições aproximadas, para efeitos do jogo.</p>
+   <table class="tbl"><thead><tr><th>Partido</th><th>Deputados</th><th>Relação</th><th>OE atual</th></tr></thead><tbody>
+   ${parties.filter(p => p.id !== pp.id).map(p => `<tr><td><i class="dotc" style="background:${p.color}"></i>${esc(p.name)}</td><td>${S.seats[p.id] || 0}</td><td>${relBar(S.rel[p.id])}</td><td><span class="st ${v.by[p.id]}">${stL[v.by[p.id]]}</span></td></tr>`).join('')}
+   </tbody></table></div></div>
+   <div class="card"><h3>Onde estás tu?</h3>${compass(P, pr)}</div>`;
+};
+function relBar(r) { const w = Math.abs(r) * 50; return `<div class="rel"><div class="${r >= 0 ? 'p' : 'n'}" style="width:${w}%;${r >= 0 ? 'left:50%' : `left:${50 - w}%`}"></div></div>`; }
+function compass(P, pr) {
+  const ec = playerEcon(S, P, pr), im = IMM_OPEN[P.imm];
+  const X = (v) => 20 + (v + 1) / 2 * 260, Y = (v) => 20 + (1 - (v + 1) / 2) * 160;
+  let s = `<svg viewBox="0 0 300 200" class="compass"><rect x="20" y="20" width="260" height="160" class="cbg"/><line x1="150" x2="150" y1="20" y2="180" class="grid"/><line x1="20" x2="280" y1="100" y2="100" class="grid"/>
+  <text x="22" y="194" class="ax">← economia: mais Estado</text><text x="278" y="194" class="ax" text-anchor="end">mais mercado →</text><text x="278" y="31" class="ax" text-anchor="end">↑ imigração aberta</text><text x="278" y="176" class="ax" text-anchor="end">↓ imigração restritiva</text>`;
+  for (const p of PARTIES) s += `<circle cx="${X(p.econ)}" cy="${Y(p.imm)}" r="6" fill="${p.color}"/><text x="${X(p.econ) + 8}" y="${Y(p.imm) + 4}" class="ax">${esc(p.short)}</text>`;
+  s += `<circle cx="${X(ec)}" cy="${Y(im)}" r="9" class="me"/><text x="${X(ec)}" y="${Y(im) - 13}" class="ax b" text-anchor="middle">Tu</text></svg>`;
+  return s + '<p class="mut sm">A tua posição é calculada pelas políticas que escolhes (carga fiscal, IRC, salário mínimo, reformas, imigração), não pelo nome do partido.</p>';
+}
+
+TABV.constituicao = () => constTab();
+TABV.aprender = () => `<p class="lead">Conceitos-chave para governar. Cada controlo do jogo tem também um «O que é isto?».</p>
+  <section class="grid learn">${LEARN.map(([t, d]) => `<div class="card"><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('')}</section>
+  <div class="card"><h3>Dados reais de partida (2025–2026)</h3><table class="tbl"><tbody>${SOURCES.map(s => `<tr><td>${esc(s[0])}</td><td class="mut">${esc(s[1])}</td></tr>`).join('')}</tbody></table>
+  <p class="mut sm">O modelo é uma simplificação educativa: os números de partida são reais, a dinâmica é aproximada. Os valores marcados como «outras receitas/despesas» são calibrados para reproduzir o saldo previsto no OE 2026.</p></div>
+  <div class="card"><h3>Gestão do jogo</h3><div class="row"><button class="sm2" data-act="export">Copiar o jogo guardado (JSON)</button><button class="sm2 danger" data-act="newgame">Recomeçar</button></div></div>`;
+
+/* ---------- modais ---------- */
+function modal(html, cls = '') { const m = $('#modal'); m.innerHTML = `<div class="ov"><div class="md ${cls}" role="dialog" aria-modal="true">${html}</div></div>`; const md = m.querySelector('.md'); if (md) md.scrollTop = 0; }
+function closeModal() { const m = $('#modal'); if (m) m.innerHTML = ''; }
+
+function showEvent() {
+  const ev = EVENTS.find(e => e.id === S.evQueue[S.evIdx]);
+  if (!ev) { S.evIdx++; afterEvent(); return; }
+  modal(`<div class="evq">${S.year} · ${S.evIdx + 1}.º trimestre</div><h2>${esc(ev.t)}</h2><p>${esc(ev.d)}</p>
+   <div class="learnbox">📚 ${esc(ev.learn)}</div>
+   <div class="choices">${ev.c.map((c, i) => `<button class="choice" data-act="choose" data-i="${i}">${esc(c.l)}${c.fx.spend ? `<small>custo ≈ ${bn(c.fx.spend)}</small>` : c.fx.perm ? `<small>despesa permanente +${bn(sum(c.fx.perm))}/ano</small>` : c.fx.rev ? `<small>receita ${sgn(c.fx.rev)} mM€</small>` : ''}</button>`).join('')}</div>`);
+}
+function chooseEvent(i) {
+  const ev = EVENTS.find(e => e.id === S.evQueue[S.evIdx]); const c = ev.c[i];
+  let fx = c.fx, out = c.o;
+  if (c.chance !== undefined && Math.random() > c.chance) { fx = c.fail; out = c.of; }
+  applyFx(fx);
+  S.news.unshift({ y: S.year, t: `${ev.t}: ${out}`, tone: 'neutral' });
+  S.evIdx++;
+  modal(`<h2>${esc(ev.t)}</h2><p class="outc">${esc(out)}</p><button class="big" data-act="okEvent">Continuar</button>`);
+  save();
+}
+function afterEvent() { if (S.evIdx >= S.evQueue.length) S.phase = 'close'; closeModal(); render(); save(); }
+function applyFx(fx) {
+  if (!fx) return; const sh = S.shock;
+  ['growth', 'infl', 'unemp', 'spend', 'rates', 'house', 'fdi', 'imm', 'emig'].forEach(k => { if (fx[k]) sh[k] += fx[k]; });
+  if (fx.rev) sh.spend -= fx.rev;
+  if (fx.approval) S.approval = clamp(S.approval + fx.approval, 3, 85);
+  if (fx.capital) S.capital = clamp(S.capital + fx.capital, 0, 100);
+  if (fx.q) for (const k in fx.q) S.q[k] = clamp(S.q[k] + fx.q[k], 0, 100);
+  if (fx.qb) for (const k in fx.qb) S.qBonus[k] = (S.qBonus[k] || 0) + fx.qb[k];
+  if (fx.perm) for (const k in fx.perm) { S.P.spend[k] = Math.round((S.P.spend[k] + fx.perm[k]) * 100) / 100; if (S.Pdraft) S.Pdraft.spend[k] += fx.perm[k]; }
+  if (fx.rel) for (const k in fx.rel) S.rel[k] = clamp((S.rel[k] || 0) + fx.rel[k], -1, 1);
+  if (fx.prod) S.prodBonus += fx.prod;
+  if (fx.world) { if (!S.world) S.world = Object.assign({}, WORLD0); for (const k in fx.world) S.world[k] += fx.world[k]; S.world.ecb = clamp(S.world.ecb, -0.5, 6); }
+  if (fx.infl2) sh.infl += fx.infl2;
+  if (fx.setP) fx.setP(S.P);
+  if (fx.set) fx.set(S);
+}
+
+function doClose() {
+  const rep = closeYear(S);
+  if (S.over) return gameOver();
+  // moção de censura
+  let censura = false;
+  const mine = S.seats[playerParty().id] || 0;
+  if (AUTO(S)) {
+    showReport(rep, false);
+    S.year++;
+    if (Math.random() < revolutionRisk()) { S.over = { kind: 'revolucao' }; closeModal(); return gameOver(); }
+    startBudget(); save(); return;
+  }
+  if (S.approval < 25 && mine < majority(S)) {
+    const v = voteOE(S, S.P, null);
+    if (v.contra >= majority(S) && Math.random() < 0.5) censura = true;
+  }
+  if (S.flags.pendingElection) { censura = true; S.flags.pendingElection = false; S.flags.dissolvido = true; }
+  showReport(rep, censura);
+  S.year++;
+  if (censura) { S.flags.early = true; S.phase = 'election'; }
+  else if (S.yearInMandate >= (CS(S).adopted.mandato5 ? 5 : 4)) { S.flags.early = false; S.phase = 'election'; }
+  else { S.yearInMandate++; startBudget(); }
+  save();
+}
+function startBudget() { S.phase = 'budget'; S.Pdraft = draftDefaults(S); S.concess = {}; }
+
+function showReport(rep, censura) {
+  const r = rep.r, p = rep.prev;
+  const comps = Object.entries(r.comp).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+  const mx = Math.max(...comps.map(c => Math.abs(c[1])), 0.5);
+  const row = (l, a, b, f, good) => { const d = b - a; const cls = Math.abs(d) < 0.05 ? '' : (good ? d > 0 : d < 0) ? 'pos' : 'neg'; return `<tr><td>${l}</td><td>${f(a)}</td><td><b>${f(b)}</b></td><td class="${cls}">${sgn(d)}</td></tr>`; };
+  const ap = Object.entries(rep.apprParts).filter(x => Math.abs(x[1]) >= 0.2).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+  modal(`<div class="evq">Contas nacionais · INE</div><h2>Balanço de ${rep.year}</h2>
+  ${censura ? (S.flags.dissolvido ? '<div class="note bad">🏛️ O Presidente dissolveu a Assembleia: há eleições antecipadas.</div>' : '<div class="note bad">🗳️ A oposição aprovou uma <b>moção de censura</b>. O governo caiu e o Presidente convoca eleições antecipadas.</div>') : ''}
+  <table class="tbl rep"><thead><tr><th></th><th>${rep.year - 1}</th><th>${rep.year}</th><th>Δ</th></tr></thead><tbody>
+   ${row('Crescimento real do PIB (%)', p.g, r.g, v => fmt(v), true)}
+   ${row('Inflação (%)', p.infl, r.infl, v => fmt(v), false)}
+   ${row('Desemprego (%)', p.u, r.u, v => fmt(v), false)}
+   ${row('Saldo orçamental (% PIB)', p.saldoPct, r.saldoPct, v => fmt(v), true)}
+   ${row('Dívida pública (% PIB)', p.debtRatio, r.debtRatio, v => fmt(v), false)}
+   ${row('Salário médio (€)', p.avgWage, r.avgWage, v => fmt(v, 0), true)}
+   ${row('População (milhões)', p.pop, r.pop, v => fmt(v, 2), true)}
+   ${row('Aprovação (%)', rep.prevAppr, rep.appr, v => fmt(v, 0), true)}
+  </tbody></table>
+  <p>Rating: <b>${rep.oldRating}</b> → <b>${rep.rating}</b> · Receita ${bn(r.f.rev)} · Despesa ${bn(r.f.exp)}</p>
+  <h3>Porque é que a economia cresceu ${fmt(r.g)}%?</h3>
+  <div class="contrib">${comps.map(([k, v]) => `<div class="cb"><span>${k}</span><div class="cbt"><div class="cbf ${v >= 0 ? 'p' : 'n'}" style="width:${Math.abs(v) / mx * 50}%;${v >= 0 ? 'left:50%' : `left:${50 - Math.abs(v) / mx * 50}%`}"></div></div><b>${sgn(v, 2)}</b></div>`).join('')}</div>
+  <h3>O que mexeu na tua aprovação</h3>
+  <div class="contrib">${ap.map(([k, v]) => `<div class="cb"><span>${k}</span><b class="${v >= 0 ? 'pos' : 'neg'}">${sgn(v)}</b></div>`).join('') || '<p class="mut">Nada de relevante.</p>'}</div>
+  <h3>Manchetes</h3>${rep.news.map(n => `<div class="news ${n.tone}">${esc(n.t)}</div>`).join('')}
+  <button class="big" data-act="closeModal">${AUTO(S) ? `Preparar o decreto orçamental de ${rep.year + 1}` : censura || S.yearInMandate >= (CS(S).adopted.mandato5 ? 5 : 4) ? 'Seguir para eleições' : `Preparar o OE ${rep.year + 1}`}</button>`, 'wide');
+}
+
+function submitOE() {
+  const pr0 = projDraft();
+  if (AUTO(S)) { S.news.unshift({ y: S.year, t: `Orçamento para ${S.year} aprovado por decreto, sem debate parlamentar`, tone: 'neutral' }); S.Pprev = S.P; S.P = S.Pdraft; S.Pdraft = null; beginYear(); return; }
+  if (CS(S).adopted.travao && pr0.saldoPct < -1) { modal(`<div class="evq">Tribunal Constitucional</div><h2>Orçamento inconstitucional</h2><p>O défice projetado (${fmt(-pr0.saldoPct)}% do PIB) viola o travão da dívida inscrito na Constituição (máximo 1%). Revê o orçamento.</p><button class="big" data-act="closeModal">Rever o orçamento</button>`); return; }
+  const pr = pr0; const v = voteOE(S, S.Pdraft, pr); S.lastVote = v;
+  const parties = allParties(); const stL = { favor: 'A favor', abst: 'Abstenção', contra: 'Contra' };
+  const groups = parties.map(p => ({ color: { favor: '#1f7a4d', abst: '#b9b2a3', contra: '#b3261e' }[v.by[p.id]], n: S.seats[p.id] || 0, label: p.name }));
+  const negot = parties.filter(p => p.id !== playerParty().id && v.by[p.id] !== 'favor' && (S.seats[p.id] || 0) > 0 && !S.concess[p.id]);
+  modal(`<div class="evq">Votação final global · Assembleia da República</div><h2>OE ${S.year}: ${v.pass ? 'aprovado ✅' : 'chumbado ❌'}</h2>
+   ${hemicycle(groups)}
+   <p class="center"><b class="pos">${v.favor}</b> a favor · ${v.abst} abstenções · <b class="neg">${v.contra}</b> contra</p>
+   <table class="tbl"><tbody>${parties.map(p => `<tr><td><i class="dotc" style="background:${p.color}"></i>${esc(p.name)}</td><td>${S.seats[p.id] || 0}</td><td><span class="st ${v.by[p.id]}">${stL[v.by[p.id]]}</span></td></tr>`).join('')}</tbody></table>
+   ${v.pass ? `<button class="big" data-act="approve">Promulgar e entrar em ${S.year} ▸</button>` : `
+   <h3>Negociar (custa 5 de capital político cada)</h3>
+   <div class="negs">${negot.map(p => `<div class="neg1"><b><i class="dotc" style="background:${p.color}"></i>${esc(p.short)} (${S.seats[p.id]})</b>${(DEMANDS[p.id] || []).map((d, i) => `<button class="sm2" data-act="concede" data-p="${p.id}" data-i="${i}" ${S.capital < 5 ? 'disabled' : ''}>${esc(d[0])}</button>`).join('')}</div>`).join('') || '<p class="mut">Não há partidos disponíveis para negociar.</p>'}</div>
+   <div class="row"><button class="sm2" data-act="closeModal">Voltar e rever o orçamento</button><button class="sm2 danger" data-act="duodecimos">Avançar em duodécimos</button></div>`}`, 'wide');
+}
+const DEMANDS = {
+  AD: [['Baixar o IRC em 1 p.p.', (P) => { P.irc = Math.max(10, P.irc - 1); }], ['Baixar o IRS do 2.º ao 6.º escalão (−0,5 p.p.)', (P) => { for (let i = 1; i < 6; i++) P.irs.rates[i] = Math.round((P.irs.rates[i] - 0.5) * 10) / 10; }]],
+  PS: [['Atualização extra das pensões (+0,5 p.p.)', (P) => { P.pensUpd += 0.5; }], ['Reforço do SNS (+400 M€)', (P) => { P.spend.saude += 0.4; }], ['Habitação pública (+300 M€)', (P) => { P.spend.habitacao += 0.3; }]],
+  CH: [['Política migratória restritiva', (P) => { P.imm = 'restritiva'; }], ['Pensões mais baixas: +0,5 p.p.', (P) => { P.pensUpd += 0.5; }], ['Forças de segurança (+300 M€)', (P) => { P.spend.seguranca += 0.3; }]],
+  IL: [['Baixar o IRC em 1 p.p.', (P) => { P.irc = Math.max(10, P.irc - 1); }], ['Último escalão de IRS −2 p.p.', (P) => { P.irs.rates[8] -= 2; }], ['Cortar 3% nas outras despesas', (P) => { P.spend.outros = Math.round(P.spend.outros * 0.97 * 10) / 10; }]],
+  L: [['Habitação pública (+400 M€)', (P) => { P.spend.habitacao += 0.4; }], ['Ciência (+200 M€)', (P) => { P.spend.ciencia += 0.2; }], ['Ferrovia (+300 M€ investimento)', (P) => { P.spend.investimento += 0.3; }]],
+  PCP: [['Salário mínimo +30 €', (P) => { P.smn += 30; }], ['Função pública +1 p.p. de aumento', (P) => { P.fpPay += 1; }]],
+  BE: [['Habitação pública (+300 M€)', (P) => { P.spend.habitacao += 0.3; }], ['SNS (+300 M€)', (P) => { P.spend.saude += 0.3; }]],
+  PAN: [['Ambiente e bem-estar animal (+100 M€)', (P) => { P.spend.cultura += 0.1; }]],
+  JPP: [['Reforço para a Madeira (+50 M€)', (P) => { P.spend.autarquias += 0.05; }]]
+};
+function concede(pid, i) {
+  if (S.capital < 5) return;
+  DEMANDS[pid][i][1](S.Pdraft); S.concess[pid] = true; S.capital -= 5; S.rel[pid] = clamp(S.rel[pid] + 0.1, -1, 1);
+  S.news.unshift({ y: S.year - 1, t: `Governo cede ao ${partyById(pid).short}: ${DEMANDS[pid][i][0]}`, tone: 'neutral' });
+  submitOE(); save();
+}
+function approveOE() {
+  S.Pprev = S.P; S.P = S.Pdraft; S.Pdraft = null; S.concess = {};
+  S.news.unshift({ y: S.year, t: `Orçamento do Estado para ${S.year} aprovado no parlamento`, tone: 'good' });
+  beginYear();
+}
+function duodecimos() {
+  S.oeFails++; S.approval = clamp(S.approval - 3, 3, 85); S.capital = clamp(S.capital - 10, 0, 100);
+  const P = deep(S.P); S.Pprev = S.P; S.P = P; S.Pdraft = null; S.concess = {};
+  S.news.unshift({ y: S.year, t: `Orçamento chumbado: o país vive em duodécimos em ${S.year}`, tone: 'bad' });
+  if (S.oeFails >= 2) { S.flags.early = true; S.phase = 'election'; closeModal(); render(); save(); return; }
+  beginYear();
+}
+function beginYear() { S.evQueue = pickEvents(S, 3); S.evIdx = 0; S.phase = 'events'; closeModal(); render(); save(); }
+
+function runElection() {
+  const before = deep(S.seats);
+  const res = election(S); S.seats = res.seats;
+  const pp = playerParty(); const mine = res.seats[pp.id] || 0;
+  const maxOther = Math.max(...Object.entries(res.seats).filter(([k]) => k !== pp.id).map(x => x[1]));
+  const won = mine > maxOther;
+  const parties = allParties();
+  modal(`<div class="evq">Eleições legislativas${S.flags.early ? ' antecipadas' : ''}</div><h2>${won ? (mine >= majority(S) ? 'Maioria absoluta! 🎉' : 'Vitória! Continuas em São Bento') : 'Derrota eleitoral'}</h2>
+   ${hemicycle(parties.map(p => ({ color: p.color, n: res.seats[p.id] || 0, label: p.name })))}
+   <table class="tbl"><thead><tr><th>Partido</th><th>Votos</th><th>Deputados</th><th>Δ</th></tr></thead><tbody>
+   ${parties.slice().sort((a, b) => (res.seats[b.id] || 0) - (res.seats[a.id] || 0)).map(p => `<tr class="${p.id === pp.id ? 'me' : ''}"><td><i class="dotc" style="background:${p.color}"></i>${esc(p.name)}</td><td>${pct(res.shares[p.id] || 0)}</td><td><b>${res.seats[p.id] || 0}</b></td><td>${sgn((res.seats[p.id] || 0) - (before[p.id] || 0), 0)}</td></tr>`).join('')}
+   </tbody></table>
+   <p class="mut sm">Os deputados são distribuídos pelo método de Hondt, que favorece os maiores partidos.</p>
+   ${won ? `<button class="big" data-act="newMandate">Tomar posse para o ${S.mandate + 1}.º mandato ▸</button>` : `<button class="big" data-act="lost">Ver o teu legado ▸</button>`}`, 'wide');
+  save();
+}
+function newMandate() { S.flags.dissolvido = false; S.mandate++; S.yearInMandate = 1; S.oeFails = 0; S.flags.early = false; S.approval = clamp(S.approval + 5, 3, 85); S.capital = clamp(S.capital + 20, 0, 100); startBudget(); closeModal(); render(); save(); }
+
+function gameOver(kind) {
+  if (kind) S.over = { kind };
+  S.phase = 'over';
+  render();
+  const L = legacyScore(S);
+  const G = { golpe: 'Golpista falhado', revolucao: 'Ditador deposto', bancarrota: 'Ditador deposto pela bancarrota', transicao: 'Ditador que devolveu o poder' }[S.over.kind];
+  if (G) { L.score = Math.min(L.score, S.over.kind === 'transicao' ? 30 : 10); L.grade = G; }
+  const msg = { troika: 'A dívida tornou-se insustentável e Portugal teve de pedir um resgate financeiro, como em 2011. A «troika» passa a decidir o orçamento.', lost: 'Os eleitores escolheram outro caminho. Passas para a oposição.',
+    golpe: `${S.over.how || ''} O Presidente da República demite o governo (art. 195.º) e o Ministério Público abre um processo por atentado contra o Estado de direito. As instituições democráticas resistiram.`,
+    revolucao: 'Uma coluna militar sai dos quartéis de madrugada e a população enche as ruas, como a 25 de Abril de 1974. O regime cai sem resistência e é formado um governo provisório que convoca eleições livres.',
+    transicao: 'Convocaste eleições livres e devolveste o poder aos eleitores. Uma transição negociada, como em Espanha depois de Franco — mas o país herda anos de isolamento, emigração e perda de fundos europeus.' }[S.over.kind] || '';
+  if (S.over.kind === 'troika' && AUTO(S)) { S.over.kind = 'bancarrota'; }
+  const msg2 = { bancarrota: 'Sem fundos europeus, sem acesso aos mercados e sem apoio do BCE, o regime entra em incumprimento da dívida. Salários e pensões ficam por pagar, há greves gerais e as Forças Armadas forçam a saída do governo.' }[S.over.kind];
+  const ttl = { bancarrota: 'Bancarrota e queda do regime', troika: 'Resgate financeiro', lost: 'Perdeste as eleições', golpe: 'O golpe falhou', revolucao: 'Revolução: o regime caiu', transicao: 'Transição democrática' }[S.over.kind] || 'Fim do jogo';
+  modal(`<div class="evq">Fim do jogo · ${S.history.length - 1} anos de governo</div><h2>${ttl}</h2><p>${msg2 || msg}</p>
+   <div class="legacy"><div class="lsc">${L.score}</div><div><b>${L.grade}</b><br><span class="mut">Crescimento médio ${fmt(L.avgG || 0)}% · desemprego médio ${fmt(L.avgU || 0)}% · dívida final ${fmt(S.e.debtRatio)}% do PIB · serviços públicos ${fmt(L.qAvg || 0, 0)}/100</span></div></div>
+   <button class="big" data-act="newgame">Jogar outra vez</button><button class="sm2" data-act="closeModal">Ver o painel final</button>`, 'wide');
+  save();
+}
+
+/* ---------- ecrã inicial ---------- */
+function migrate(st) {
+  if (!st.const) st.const = defConst();
+  if (!st.world) st.world = Object.assign({}, WORLD0);
+  [st.P, st.Pprev, st.Pdraft].forEach(p => { if (p && !p.tax) p.tax = defTax(); });
+  return st;
+}
+function startScreen() {
+  const saved = loadSave();
+  $('#app').innerHTML = `<div class="start"><div class="flag fbig"></div><h1>São Bento</h1><p class="lead">Simulador de governo de Portugal. Tomas posse em janeiro de 2026 com a economia, os impostos e o parlamento reais. Cada ano: três acontecimentos, o fecho das contas e um Orçamento do Estado para aprovar. De quatro em quatro anos, eleições.</p>
+  ${saved && !saved.over ? `<button class="big" data-act="continue">Continuar jogo (${saved.year})</button>` : ''}
+  <div class="card"><h3>Com que partido governas?</h3>
+   <div class="radios" id="pchoice">
+    <label class="rad on"><input type="radio" name="pmode" value="NEW" checked><b>Partido próprio</b><span>Cria o teu partido e define a tua ideologia. Os restantes partidos reais estão na oposição.</span></label>
+    ${PARTIES.filter(p => p.seats >= 9).map(p => `<label class="rad"><input type="radio" name="pmode" value="${p.id}"><b><i class="dotc" style="background:${p.color}"></i>${esc(p.name)}</b><span>${p.id === 'AD' ? 'Cenário real: governo minoritário com 91 deputados.' : 'Cenário hipotético: o teu partido ficou com os 91 deputados da AD (troca de lugares).'}</span></label>`).join('')}
+   </div>
+   <div id="newp">
+    <div class="ctl"><div class="ctlh"><label>Nome do partido</label></div><input type="text" id="pname" value="Movimento Portugal Futuro" maxlength="40"></div>
+    <div class="ctl"><div class="ctlh"><label>Sigla</label></div><input type="text" id="pshort" value="MPF" maxlength="6"></div>
+    <div class="ctl"><div class="ctlh"><label>Cor</label></div><input type="color" id="pcolor" value="#0f6b5c"></div>
+    <div class="ctl"><div class="ctlh"><label>Economia</label><b id="econv">centro</b></div><input type="range" id="pecon" min="-1" max="1" step="0.1" value="0"><div class="sub">mais Estado ← → mais mercado</div></div>
+    <div class="ctl"><div class="ctlh"><label>Imigração</label><b id="immv">regulada</b></div><input type="range" id="pimm" min="-1" max="1" step="0.1" value="0"><div class="sub">restritiva ← → aberta</div></div>
+    <div class="ctl"><div class="ctlh"><label>Dificuldade</label></div><select id="pdiff"><option value="facil">Fácil — maioria absoluta (116)</option><option value="normal" selected>Normal — minoria forte (92)</option><option value="dificil">Difícil — minoria frágil (72)</option></select></div>
+   </div>
+  </div>
+  <button class="big" data-act="start">Tomar posse ▸</button>
+  <p class="mut sm center">Os dados de partida vêm do Orçamento do Estado 2026, INE, DGAEP e legislação fiscal. O modelo é uma simplificação educativa.</p></div>`;
+}
+function startGame() {
+  const mode = document.querySelector('input[name=pmode]:checked').value;
+  let cfg;
+  if (mode === 'NEW') {
+    const econ = +$('#pecon').value, immS = +$('#pimm').value;
+    cfg = { party: 'NEW', name: $('#pname').value.trim() || 'O meu partido', short: ($('#pshort').value.trim() || 'MP').slice(0, 6), color: $('#pcolor').value, econ, imm: immS, diff: $('#pdiff').value };
+  } else { const p = PARTIES.find(x => x.id === mode); cfg = { party: mode, econ: p.econ, imm: p.imm }; }
+  S = newState(cfg);
+  S.seats = initialSeats(cfg);
+  if (cfg.party === 'NEW') S.P.imm = cfg.imm > 0.5 ? 'aberta' : cfg.imm < -0.6 ? 'fechada' : cfg.imm < -0.2 ? 'restritiva' : 'regulada';
+  else S.P.imm = cfg.imm > 0.5 ? 'aberta' : cfg.imm < -0.6 ? 'restritiva' : 'regulada';
+  S.news.unshift({ y: 2026, t: `Tomada de posse: o governo começa com o Orçamento do Estado para 2026 já aprovado`, tone: 'good' });
+  beginYear();
+}
+
+/* ---------- eventos do DOM ---------- */
+function onClick(ev) {
+  const t = ev.target.closest('[data-act],[data-tab]'); if (!t) return;
+  if (t.dataset.tab) { S.tab = t.dataset.tab; render(); window.scrollTo(0, 0); save(); return; }
+  const a = t.dataset.act;
+  const acts = {
+    start: startGame, continue: () => { S = migrate(loadSave()); render(); },
+    event: showEvent, choose: () => chooseEvent(+t.dataset.i), okEvent: afterEvent,
+    close: doClose, closeModal: () => { closeModal(); render(); window.scrollTo(0, 0); },
+    submit: submitOE, approve: approveOE, duodecimos, concede: () => concede(t.dataset.p, +t.dataset.i),
+    election: runElection, newMandate, lost: () => gameOver('lost'),
+    reform: () => adoptReform(t.dataset.id),
+    revisao: submitRevisao, passo: () => doPasso(t.dataset.id), golpe: golpeConfirm, golpeGo, repress: () => repress(+t.dataset.v), purge, transicao,
+    forceElection: () => { closeModal(); if (S.phase === 'budget') { S.flags.early = true; S.flags.dissolvido = true; S.phase = 'election'; } else { S.flags.pendingElection = true; S.news.unshift({ y: S.year, t: 'Presidente dissolve a Assembleia: eleições antecipadas no fim do ano', tone: 'bad' }); } render(); save(); },
+    newgame: () => modal(`<h2>Começar um novo jogo?</h2><p>O jogo atual será apagado.</p><div class="row"><button class="sm2" data-act="closeModal">Cancelar</button><button class="sm2 danger" data-act="reallyNew">Sim, recomeçar</button></div>`),
+    reallyNew: () => { clearSave(); S = null; startScreen(); },
+    indexAll: () => { const n = clamp(S.e.infl + S.e.g, 0, 10); for (const k in S.Pdraft.spend) S.Pdraft.spend[k] = Math.round(S.P.spend[k] * (1 + n / 100) * 10) / 10; rerenderMain(); },
+    freezeAll: () => { for (const k in S.Pdraft.spend) S.Pdraft.spend[k] = S.P.spend[k]; rerenderMain(); },
+    export: () => { const txt = JSON.stringify(S); try { navigator.clipboard.writeText(txt).then(() => { t.textContent = 'Copiado ✔'; }, () => { t.textContent = 'Não foi possível copiar'; }); } catch (e) { t.textContent = 'Não foi possível copiar'; } }
+  };
+  if (acts[a]) acts[a]();
+}
+const rcap = (r) => r.id === 'regionalizacao' && CS(S).adopted.regiao ? Math.round(r.cap / 2) : r.cap;
+function adoptReform(id) {
+  const r = REFORMS.find(x => x.id === id); if (!r || S.capital < rcap(r) || S.reforms[id] !== undefined) return;
+  S.capital -= rcap(r); S.reforms[id] = S.year;
+  if (r.appr) S.approval = clamp(S.approval + r.appr, 3, 85);
+  if (r.rel) for (const k in r.rel) S.rel[k] = clamp(S.rel[k] + r.rel[k], -1, 1);
+  if (r.pensMult) S.e.pens *= r.pensMult;
+  if (r.lfBonus) S.e.lf += r.lfBonus;
+  if (r.outrosMult) { S.P.spend.outros = Math.round(S.P.spend.outros * r.outrosMult * 10) / 10; if (S.Pdraft) S.Pdraft.spend.outros = Math.round(S.Pdraft.spend.outros * r.outrosMult * 10) / 10; }
+  if (r.once) S.shock.spend -= r.once;
+  S.news.unshift({ y: S.year, t: `Governo avança com: ${r.name}`, tone: 'neutral' });
+  render(); save();
+}
+function onInput(ev) {
+  const t = ev.target;
+  if (t.dataset.rev) { toggleRev(t.dataset.rev, t.checked); return; }
+  if (t.id === 'simr') { S.sim = +t.value; $('#simv').textContent = fmt(S.sim, 0) + ' €'; refreshLive(); return; }
+  if (t.id === 'pecon') { const v = +t.value; $('#econv').textContent = v < -0.5 ? 'esquerda' : v < -0.15 ? 'centro-esquerda' : v <= 0.15 ? 'centro' : v <= 0.5 ? 'centro-direita' : 'direita liberal'; return; }
+  if (t.id === 'pimm') { const v = +t.value; $('#immv').textContent = v > 0.5 ? 'aberta' : v < -0.6 ? 'muito restritiva' : v < -0.2 ? 'restritiva' : 'regulada'; return; }
+  if (!t.dataset.path || !EDIT()) return;
+  const path = t.dataset.path; let v;
+  if (t.type === 'checkbox') v = t.checked; else if (t.type === 'radio') v = t.value; else v = +t.value;
+  if (t.type === 'number' && (isNaN(v) || v < 0 || v > 75)) return;
+  setPath(S.Pdraft, path, v);
+  if (path === 'irs.index') S.Pdraft.irs.limits = S.Pdraft.irs.baseLimits.map(l => Math.round(l * (1 + v / 100)));
+  const lab = document.querySelector(`[data-val="${path}"]`); if (lab && FMTS[path]) lab.textContent = FMTS[path](v);
+  if (t.type === 'radio') { document.querySelectorAll(`input[name="${t.name}"]`).forEach(x => x.closest('.rad').classList.toggle('on', x.checked)); }
+  refreshLive(t.type === 'number' ? 'irstable' : null); save();
+}
+document.addEventListener('click', onClick);
+document.addEventListener('input', onInput);
+document.addEventListener('change', (ev) => {
+  if (ev.target.name === 'pmode') { document.querySelectorAll('#pchoice .rad').forEach(x => x.classList.toggle('on', x.querySelector('input').checked)); $('#newp').style.display = ev.target.value === 'NEW' ? '' : 'none'; }
+});
+regFmt('irc', pct);
+window.addEventListener('DOMContentLoaded', () => { startScreen(); });
+
+</script>
+<script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(function(){});</script>
+</body>
+</html>
