@@ -97,7 +97,7 @@ details.info{font-size:13px;color:var(--mut);margin-top:2px}details.info summary
 .rep td:first-child{color:var(--mut)}
 @media(max-width:560px){.top{position:static;padding:10px 12px}.hstats{display:grid;grid-template-columns:1.6fr 1fr 1fr .7fr;gap:6px;width:100%}.hstats span{font-size:9.5px}.hstats b{font-size:13.5px}.tabs{top:0}.qb{grid-template-columns:118px 1fr 28px}.bm{display:none}.bar .big{width:100%}.simg{grid-template-columns:1fr}.tbl{font-size:12.5px}.num{width:54px}.tile b{font-size:19px}}
 
-.rev{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;cursor:pointer}.rev input{margin-top:4px;width:18px;height:18px;accent-color:var(--green);flex:none}.rev div{display:flex;flex-direction:column;gap:3px}.rev span{font-size:13px;color:var(--mut)}.rev em{font-size:12.5px;font-style:normal;color:var(--gold)}.rev small{font-size:12.5px}.rev.done{border-color:var(--green)}
+.revp{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;cursor:pointer}.revp input{margin-top:4px;width:18px;height:18px;accent-color:var(--green);flex:none}.revp div{display:flex;flex-direction:column;gap:3px}.revp span{font-size:13px;color:var(--mut)}.revp em{font-size:12.5px;font-style:normal;color:var(--gold)}.revp small{font-size:12.5px}.revp.done{border-color:var(--green)}
 .kv2{padding:7px 0;border-bottom:1px dashed var(--line);display:flex;flex-direction:column;font-size:14px}.kv2 span{font-size:12.5px;color:var(--mut)}
 .danger-zone{border-color:var(--red);box-shadow:inset 4px 0 var(--red)}.meter{display:grid;grid-template-columns:minmax(150px,260px) 1fr 34px;gap:10px;align-items:center;margin:6px 0;font-size:13.5px}.meter b{text-align:right}
 
@@ -162,7 +162,7 @@ body.noscroll{overflow:hidden}
 .opt{text-align:left;background:linear-gradient(180deg,#f7f9fc,#e7ecf4);color:#14203a;border:none;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:5px;box-shadow:0 6px 18px rgba(0,0,0,.3);transition:transform .12s,box-shadow .12s;min-height:44px}
 .opt:hover,.opt:focus-visible{transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,0,0,.4);outline:none}.opt:focus-visible{box-shadow:0 0 0 3px #c9a227}
 .opt b{font-size:15px}.opt small{font-size:13px;color:#4a5570;line-height:1.4}
-.tg{align-self:flex-start;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:2px 7px;border-radius:4px;color:#fff}
+.otag{align-self:flex-start;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:2px 7px;border-radius:4px;color:#fff}
 .t-dados{background:#1c6fb8}.t-prom{background:#2f9e44}.t-ataque{background:#c92a2a}.t-hum{background:#7048e8}
 .fact{margin-top:10px;font-size:13.5px;padding:7px 10px;border-radius:8px}.f-verdadeiro{background:rgba(47,179,122,.18);color:#8ff0c0}.f-enganador{background:rgba(215,38,61,.2);color:#ffb3bd}.f-impreciso{background:rgba(201,162,39,.2);color:#f3dc8b}
 .pundits{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}.pd{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:9px 12px}.pd b{font-size:13px;color:#fff}.pd span{font-size:11px;color:#8fa3c4;margin-left:6px}.pd p{margin:4px 0 0;font-size:13.5px;color:#d6deeb}
@@ -202,6 +202,19 @@ body.noscroll{overflow:hidden}
  .db{grid-template-columns:40px 1fr}.db-b{grid-column:1/-1;flex-direction:row;justify-content:space-between}
 }
 @media (prefers-reduced-motion:reduce){.live:before,.typing:after{animation:none}.mf,.fbar div,.av{transition:none}}
+/* correções iOS / telemóvel */
+input[type=number],input[type=text],select,.num,.msel{font-size:16px}
+.num{width:62px}
+@media(max-width:560px){
+ .tabs{top:env(safe-area-inset-top);padding-top:8px}
+ .meter{grid-template-columns:1fr 40px;gap:4px 8px}.meter .qt{grid-column:1/-1;order:3}
+ .hb{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 40px}
+ .qb{grid-template-columns:minmax(0,118px) minmax(0,1fr) 28px}
+ .rk{grid-template-columns:24px minmax(0,1fr) minmax(0,.8fr) 32px}
+ .pl{grid-template-columns:62px minmax(0,1fr) 50px 34px}
+}
+.ht,.qt,.plt,.rel,.mt,.cbt{min-width:0}
+.chart .refl+text{font-size:8px}
 </style>
 </head>
 <body>
@@ -270,7 +283,8 @@ function irsSolid(inc) { let t = 0; if (inc > 80000) t += (Math.min(inc, 250000)
 function irsHousehold(inc, P, W, smn) {
   const prog = irsProg(inc, P.irs.rates, P.irs.limits) + (P.irs.solid ? irsSolid(inc) : 0);
   const gross = inc + DED_ESP * W;
-  return Math.max(0, Math.min(prog, gross - smn * 14)); // mínimo de existência
+  const minEx = (smn > 0 ? smn : 920 * W) * 14; // mínimo de existência (fica na lei mesmo sem salário mínimo)
+  return Math.max(0, Math.min(prog, gross - minEx));
 }
 function irsRaw(P, W, smn) {
   const top = P.irs.rates[8];
@@ -362,7 +376,8 @@ function reformFx(S) {
 
 function calcFDI(S, P, RF) {
   const q = S.q;
-  return clamp(50 + 2.5 * (21 - P.irc) + 0.3 * (q.burocracia - 45) + 0.3 * (q.justica - 45) + 0.2 * (q.infra - 55)
+  const ircE = 0.6 * P.irc + 0.4 * Math.max(P.irc, 15);
+  return clamp(50 + Math.min(15, 2.5 * (21 - ircE)) + 0.3 * (q.burocracia - 45) + 0.3 * (q.justica - 45) + 0.2 * (q.infra - 55)
     + (P.ifici ? 4 : 0) + (P.golden ? 2 : 0) + 2 * (S.e.rating - 8) + RF.fdi + S.shock.fdi + S.fdiBonus + 0.08 * (S.approval - 40)
     - 0.3 * Math.max(0, P.tsuE - 23.75) * 4 - 3 * TX(P).fortuna - (TX(P).heranca > 0 ? 1 + TX(P).heranca / 20 : 0) - (TX(P).windfall ? 2 : 0) - 0.15 * (TX(P).capital - 28) - (AUTO(S) ? 35 : CS(S).captura / 4), 0, 100);
 }
@@ -375,7 +390,8 @@ function fiscal(S, P, c) {
   const eff = ivaEff(P);
   const C = 0.63 * c.gdp * (1 - 0.006 * (eff - EFF0));
   const iva = Math.max(0, K.iva * eff / 100 * C * ev - RF.ivaConst * c.gdp / 320);
-  const irc = K.irc * P.irc / 100 * c.gdp * (1 + 0.025 * (19 - P.irc)) * (1 + 0.03 * (c.g - 2)) * (1 + 0.003 * (c.fdi - 55));
+  const ircEff = 0.6 * P.irc + 0.4 * Math.max(P.irc, 15); // Pilar 2: grandes multinacionais pagam pelo menos 15%
+  const irc = K.irc * ircEff / 100 * c.gdp * (1 + 0.025 * clamp(19 - ircEff, -10, 8)) * (1 + 0.03 * (c.g - 2)) * (1 + 0.003 * (c.fdi - 55));
   const ss = K.ss * (P.tsuE + P.tsuT) / 100 * c.emp * c.avgWage * 14 / 1000;
   const isp = K.isp * P.isp / 100 * c.gdp * (1 - 0.15 * (P.isp / 100 - 1));
   const pat = K.pat * P.pat / 100 * c.gdp * Math.sqrt(c.houseIdx) * (P.golden ? 1.03 : 1);
@@ -421,7 +437,7 @@ function simulate(S, P, det) {
   const netImm = Math.max(0, IMM_BASE[P.imm] * attract * (RF.vistos ? 1.05 : 1) * (auto ? 0.35 : 1) + sh.imm);
   const housingStress = clamp((45 - q.habitacao) / 45, -0.6, 1);
   const emig = 0.045 * (1 + 0.35 * housingStress) * (1 + 0.04 * T.fortuna) * (auto ? 1.6 + C.repressao / 100 : 1 + C.captura / 200)
-    * (P.irs.jovem ? 0.9 : 1) * (1 + 0.015 * Math.max(0, top - 48)) * (1 + 0.025 * (irsTyp - irsTyp0)) * (1 + 0.06 * Math.max(0, e.u - 7)) * (troika ? 1.4 : 1) + sh.emig;
+    * (P.irs.jovem ? 0.9 : 1) * (1 + 0.015 * Math.max(0, top - 48)) * (1 + 0.025 * (irsTyp - irsTyp0)) * (1 + 0.06 * Math.max(0, e.u - 7)) * (troika ? 1.4 : 1) * (P.smn <= 0 ? 1.08 : 1) + sh.emig;
   const natural = -0.035 - 0.002 * (y - 2026); // envelhecimento: mais óbitos do que nascimentos
   const pop = e.pop + natural + netImm - emig;
   const foreign = Math.max(0.3, e.foreign + netImm * 0.85 - 0.04);
@@ -484,23 +500,24 @@ function simulate(S, P, det) {
   const gap = clamp(sum(demand), -12, 8);
   const g = gPot + gap - (e.gap || 0);
   // ---------- preços ----------
-  const smnG = (P.smn / Pp.smn - 1) * 100;
+  const abolSMN = P.smn <= 0, justAbol = abolSMN && Pp.smn > 0;
+  const smnG = abolSMN || Pp.smn <= 0 ? 0 : (P.smn / Pp.smn - 1) * 100;
   const infE = 0.65 * 2.0 + 0.35 * e.infl;
   let infl = infE + 0.3 * gap + 0.45 * (Wd.euInfl - 2.0) + 0.015 * (Wd.oil - 70) + 0.55 * (ivaEff(P) - ivaEff(Pp)) + 0.02 * (P.isp - Pp.isp)
     + 0.006 * T.carbono + 0.04 * Math.max(0, smnG - 5) + sh.infl + noise(0.25);
   infl = clamp(infl, -2, 15);
   const gdp = e.gdp * (1 + g / 100) * (1 + infl / 100);
   // ---------- mercado de trabalho ----------
-  const smnRatio = P.smn / e.medianWage;
-  const nairuT = 5.8 + 3 * Math.max(0, smnRatio - 0.88) + 0.06 * (P.tsuE - 23.75) + RF.unemp + (P.imm === 'aberta' && q.integracao < 45 ? 0.3 : 0) + (S.flags.automation || 0);
+  const smnRatio = abolSMN ? 0 : P.smn / e.medianWage;
+  const nairuT = 5.8 - (abolSMN ? 0.3 : 0) + 3 * Math.max(0, smnRatio - 0.88) + 0.06 * (P.tsuE - 23.75) + RF.unemp + (P.imm === 'aberta' && q.integracao < 45 ? 0.3 : 0) + (S.flags.automation || 0);
   const nairu = (e.nairu || 6.2) + 0.25 * (nairuT - (e.nairu || 6.2)) + 0.1 * (e.u - (e.nairu || 6.2));
   let u = nairu - 0.5 * gap - 0.12 * P.fpHead + sh.unemp + noise(0.15);
   u = clamp(u, 2.5, 30);
   const emp = lf * (1 - u / 100);
   const prodG = g - lfG;
-  const wg = infl + 0.8 * prodG + 0.3 * (nairu - u) + 0.08 * smnG;
+  const wg = infl + 0.8 * prodG + 0.3 * (nairu - u) + 0.08 * smnG - (justAbol ? 0.6 : 0);
   const avgWage = e.avgWage * (1 + wg / 100);
-  const medianWage = e.medianWage * (1 + (wg + 0.1 * smnG) / 100);
+  const medianWage = e.medianWage * (1 + (wg + 0.1 * smnG - (justAbol ? 1.5 : 0)) / 100);
   // ---------- contas externas ----------
   const ca = 0.55 * (e.ca || 1) + 0.45 * (1.2 - 0.6 * gap + 0.5 * (Wd.euroG - 1.2) - 0.03 * (Wd.oil - 70) + 0.08 * (fdi - 55) / 5 - 0.2 * (wg - infl - prodG) - 0.3 * impR);
   // ---------- habitação ----------
@@ -620,6 +637,7 @@ function closeYear(S) {
     'Serviços públicos': 0.15 * dq,
     'Impostos sentidos (IRS/IVA/ISP)': -2 * (irsTyp - e.irsTyp) - 1.2 * (P.ivaN - S.Pprev.ivaN) - 0.05 * (P.isp - S.Pprev.isp),
     'Novos impostos': -0.02 * TX(P).carbono - 0.15 * TX(P).turistica + 0.3 * Math.min(1, TX(P).fortuna) - 0.05 * Math.max(0, TX(P).capital - 28),
+    'Salário mínimo': P.smn <= 0 ? (S.Pprev.smn > 0 ? -6 : -1) : 0,
     'Pensões': 0.6 * (P.pensUpd - r.infl),
     'Função pública': 0.3 * (P.fpPay - r.infl),
     'Imigração': P.imm === 'aberta' ? (S.q.integracao < 50 ? -2 : -0.5) : P.imm === 'fechada' ? -1 : P.imm === 'restritiva' ? 0.3 : 0,
@@ -632,6 +650,9 @@ function closeYear(S) {
   for (const k in parts) parts[k] = clamp(parts[k], -6, 6);
   S.approval = clamp(S.approval + clamp(sum(parts), -10, 10), 3, 85);
   e.irsTyp = irsTyp;
+  if (P.ivaN < 15 || P.ivaR < 0 || P.tsuE + P.tsuT <= 0) {
+    if (P.ivaN < 15) { S.eufine = (S.eufine || 0) + 1; if (S.wrel) for (const k in S.wrel) if (COUNTRY[k] && COUNTRY[k].eu) S.wrel[k] = clamp(S.wrel[k] - 3, 0, 100); }
+  }
   const C = CS(S);
   if (AUTO(S)) {
     C.sancoes = Math.min(5, C.sancoes + 0.3 + C.repressao / 200);
@@ -640,7 +661,7 @@ function closeYear(S) {
   S.capital = clamp(S.capital + 8 + (S.approval - 35) / 3, 0, 100);
   const rep = {
     year: S.year, r, prev, oldQ, newQ: deep(S.q), apprParts: parts, prevAppr, appr: S.approval,
-    rating: RATINGS[e.rating], oldRating: RATINGS[oldRating], news: makeNews(S, r, prev, oldRating)
+    rating: RATINGS[e.rating], oldRating: RATINGS[oldRating], news: makeNews(S, r, prev, oldRating).concat(P.ivaN < 15 ? [{ y: S.year, t: `Comissão Europeia leva Portugal a tribunal: IVA normal de ${P.ivaN}% abaixo do mínimo de 15% da diretiva`, tone: 'bad' }] : []).concat(P.smn <= 0 && S.Pprev.smn > 0 ? [{ y: S.year, t: 'Fim do salário mínimo nacional: sindicatos convocam greve geral', tone: 'bad' }] : [])
   };
   S.history.push({ y: S.year, gap: r.gap, gPot: r.gPot, ca: r.ca, rate: r.newRate, g: r.g, infl: r.infl, u: r.u, saldo: r.saldoPct, debt: r.debtRatio, appr: S.approval, pop: r.pop, foreign: r.foreign, gdp: r.gdp, rev: r.revPct, exp: r.expPct, rating: RATINGS[e.rating] });
   S.news = rep.news.concat(S.news).slice(0, 30);
@@ -706,7 +727,7 @@ function draftDefaults(S) {
   if (y === 2028 && P.irc === 18) P.irc = 17;
   // Salário mínimo: acordo de concertação
   const smnPath = { 2027: 970, 2028: 1020, 2029: 1100 };
-  P.smn = smnPath[y] && P.smn < smnPath[y] ? smnPath[y] : Math.round(P.smn * (1 + (infl + 1) / 100) / 5) * 5;
+  if (P.smn > 0) P.smn = smnPath[y] && P.smn < smnPath[y] ? smnPath[y] : Math.round(P.smn * (1 + (infl + 1) / 100) / 5) * 5;
   // Pensões: fórmula legal aproximada
   P.pensUpd = Math.round((e.g >= 3 ? infl + Math.max(0.5, 0.2 * e.g) : e.g >= 2 ? infl + 0.5 : infl) * 10) / 10;
   P.fpPay = 2.2; P.fpHead = 0.5;
@@ -721,7 +742,7 @@ function draftDefaults(S) {
 /* ---------- Parlamento ---------- */
 function playerEcon(S, P, proj) {
   const revPct = proj ? proj.revPct : 43.5;
-  const s = -0.12 * (revPct - 43.5) + 0.08 * (19 - P.irc) - 0.002 * (P.smn - 920 * Math.pow(1.045, S.year - 2026)) - 0.04 * (P.irs.rates[8] - 48)
+  const s = -0.12 * (revPct - 43.5) + 0.08 * (19 - P.irc) - 0.002 * Math.max(-400, P.smn - 920 * Math.pow(1.045, S.year - 2026)) - 0.04 * (P.irs.rates[8] - 48)
     + (S.reforms.tap !== undefined ? 0.1 : 0) + (S.reforms.plafonamento !== undefined ? 0.2 : 0) + (S.reforms.usf !== undefined ? 0.1 : 0)
     - (S.reforms.tetorendas !== undefined ? 0.2 : 0) - (S.reforms.semana4 !== undefined ? 0.1 : 0) + 0.1 * (S.cfg.econ || 0) - 0.12 * TX(P).fortuna - 0.008 * TX(P).heranca - (TX(P).windfall ? 0.1 : 0) - 0.01 * (TX(P).capital - 28);
   return clamp(s, -1, 1);
@@ -1603,7 +1624,7 @@ function constTab() {
     <p class="mut sm">${can ? 'Podes abrir um processo de revisão ordinária este ano.' : S.year - C.lastRev < 5 ? `Só pode haver nova revisão ordinária 5 anos depois da última (${C.lastRev}). A revisão extraordinária exige 4/5 dos deputados.` : 'Já tentaste uma revisão este ano.'} Custa 15 de capital político, mais 5 por proposta.</p>
     ${REVISOES.map(r => {
       const done = C.adopted[r.id]; const n = support(r);
-      return `<label class="rev ${done ? 'done' : ''}"><input type="checkbox" data-rev="${r.id}" ${sel[r.id] ? 'checked' : ''} ${done || !can ? 'disabled' : ''}>
+      return `<label class="revp ${done ? 'done' : ''}"><input type="checkbox" data-rev="${r.id}" ${sel[r.id] ? 'checked' : ''} ${done || !can ? 'disabled' : ''}>
        <div><b>${esc(r.name)}</b>${done ? ' <span class="badge">✔ na Constituição</span>' : ''}<span>${esc(r.txt)}</span>${r.note ? `<em>${esc(r.note)}</em>` : ''}
        <small>Apoio provável: ${r.yes.map(id => partyById(id) ? partyById(id).short : id).join(', ')} → <b class="${n >= need ? 'pos' : 'neg'}">${n}</b> de ${need} necessários</small></div></label>`;
     }).join('')}
@@ -1773,10 +1794,10 @@ const TOPICS = [
     hum: 'É verdade que não crescemos o suficiente. Por isso proponho uma agenda clara: justiça mais rápida, licenciamento simples e aposta na qualificação.' },
   { id: 'custo', t: 'Custo de vida e salários',
     score: (S) => { const h = mandateYears(S); const realW = (S.e.avgWage / (S.ms ? S.ms.avgWage : 1592)) / (S.e.priceIdx / (S.ms ? S.ms.priceIdx : 1)); return clamp((realW - 1) * 12 - Math.max(0, avgOf(h, 'infl') - 2.5) * 0.4, -1, 1); },
-    chy: (S) => `Inflação ${pct(S.e.infl)} · Salário médio ${fmt(S.e.avgWage, 0)} € · Salário mínimo ${fmt(S.P.smn, 0)} €`,
+    chy: (S) => `Inflação ${pct(S.e.infl)} · Salário médio ${fmt(S.e.avgWage, 0)} € · Salário mínimo ${S.P.smn > 0 ? fmt(S.P.smn, 0) + ' €' : 'abolido'}`,
     q: (S) => `A inflação está em ${pct(S.e.infl)} e o salário médio bruto em ${fmt(S.e.avgWage, 0)} euros. Muitas famílias dizem que o dinheiro não chega ao fim do mês. O que lhes diz?`,
     atk: { esq: 'O salário mínimo sobe a conta-gotas enquanto os lucros da banca e da energia batem recordes.', lib: 'Os salários são baixos porque o Estado leva metade do que as empresas pagam.', pop: 'Os portugueses empobrecem a trabalhar. E o governo dá tudo a quem não trabalha.', cen: 'As famílias da classe média foram esquecidas por este governo.' },
-    dados: (S) => `O salário médio subiu para ${fmt(S.e.avgWage, 0)} euros e o mínimo para ${fmt(S.P.smn, 0)}. Em termos reais, os portugueses ganham ${(() => { const v = ((S.e.avgWage / (S.ms ? S.ms.avgWage : 1592)) / (S.e.priceIdx / (S.ms ? S.ms.priceIdx : 1)) - 1) * 100; return (v >= 0 ? 'mais ' : 'menos ') + fmt(Math.abs(v)) + '%'; })()} do que no início do mandato.`,
+    dados: (S) => `O salário médio subiu para ${fmt(S.e.avgWage, 0)} euros${S.P.smn > 0 ? ' e o mínimo para ' + fmt(S.P.smn, 0) : ''}. Em termos reais, os portugueses ganham ${(() => { const v = ((S.e.avgWage / (S.ms ? S.ms.avgWage : 1592)) / (S.e.priceIdx / (S.ms ? S.ms.priceIdx : 1)) - 1) * 100; return (v >= 0 ? 'mais ' : 'menos ') + fmt(Math.abs(v)) + '%'; })()} do que no início do mandato.`,
     prom: { l: 'Prometer salário mínimo de +100 €', txt: 'Garanto que o salário mínimo sobe pelo menos 100 euros nos próximos dois anos, em acordo com os parceiros sociais.', key: 'smn' },
     hum: 'Sei que a vida está cara. Ninguém me ouvirá dizer que está tudo bem. A prioridade é que o trabalho compense.' },
   { id: 'impostos', t: 'Impostos',
@@ -2018,7 +2039,7 @@ function debateQuestion() {
    </div>
    <div class="ans hidden" id="ans">
     <div class="timer"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" class="tbg"/><circle cx="22" cy="22" r="19" class="tfg" id="tfg"/></svg><b id="tsec">25</b></div>
-    <div class="opts">${opts.map((o, k) => `<button class="opt" data-act="dbAnswer" data-k="${k}"><span class="tg t-${o.k}">${o.tag}</span><b>${esc(o.l)}</b><small>«${esc(o.txt)}»</small></button>`).join('')}</div>
+    <div class="opts">${opts.map((o, k) => `<button class="opt" data-act="dbAnswer" data-k="${k}"><span class="otag t-${o.k}">${o.tag}</span><b>${esc(o.l)}</b><small>«${esc(o.txt)}»</small></button>`).join('')}</div>
    </div>`));
   typeInto('tw1', t.q(S, opp), () => {
     document.getElementById('b-opp').classList.remove('hidden'); speaking('av-opp');
@@ -2280,7 +2301,7 @@ TABV.painel = () => {
     ['Juro médio da dívida', pct(e.avgRate, 2), `novas emissões ~${pct(BUND + SPREAD[RATINGS[e.rating]], 2)}`],
     ['População', fmt(e.pop, 2) + ' M', `${fmt(e.foreign / e.pop * 100)}% estrangeiros`],
     ['Salário médio bruto', fmt(e.avgWage, 0) + ' €', `mediano ${fmt(e.medianWage, 0)} €`],
-    ['Salário mínimo', fmt(S.P.smn, 0) + ' €', `${fmt(S.P.smn / e.medianWage * 100, 0)}% do mediano`],
+    ['Salário mínimo', S.P.smn > 0 ? fmt(S.P.smn, 0) + ' €' : 'abolido', S.P.smn > 0 ? `${fmt(S.P.smn / e.medianWage * 100, 0)}% do mediano` : 'sem mínimo legal'],
     ['Função pública', fmt(e.N, 0) + ' mil', 'trabalhadores'],
     ['Investimento estrangeiro', fmt(e.fdi, 0) + '/100', `≈ ${bn(4 + 0.15 * (e.fdi - 50))} por ano`],
     ['PIB per capita vs UE', fmt(S.ptPps || 77, 1) + '%', S.wd ? `${euRanking(S).findIndex(x => x.id === 'PT') + 1}.º na UE27 (PPC)` : ''],
@@ -2380,18 +2401,18 @@ TABV.impostos = () => {
   </div>
   <div class="two">
    <div class="card"><h3>Empresas e consumo</h3>
-    ${ctl('irc', 'IRC — taxa geral', 10, 30, 0.5, pct, 'Lei 64/2025: 19% (2026), 18% (2027), 17% (2028). Cada ponto custa ~300 M€ de receita no imediato, mas atrai investimento e alarga a base.')}
-    ${ctl('ivaN', 'IVA — taxa normal', 15, 27, 1, FMTS.ivaN, 'A taxa máxima na UE é a da Hungria (27%). Portugal tem 23% no continente, 22% na Madeira e 16% nos Açores.')}
-    ${ctl('ivaI', 'IVA — taxa intermédia (restauração…)', 6, 23, 1, FMTS.ivaI)}
-    ${ctl('ivaR', 'IVA — taxa reduzida (bens essenciais)', 0, 13, 1, FMTS.ivaR, 'Desde 2023 houve IVA zero temporário num cabaz de alimentos essenciais.')}
-    ${ctl('isp', 'ISP e impostos especiais (nível)', 60, 140, 1, FMTS.isp, 'Combustíveis, tabaco, álcool, bebidas açucaradas e veículos.')}
-    ${ctl('pat', 'Impostos sobre o património (IMI, IMT, AIMI)', 50, 160, 1, FMTS.pat, 'Receita sobretudo das autarquias. Mexer aqui afeta o mercado da habitação e as finanças locais.')}
+    ${ctl('irc', 'IRC — taxa geral', 0, 40, 0.5, pct, 'Lei 64/2025: 19% (2026), 18% (2027), 17% (2028). Cada ponto custa ~300 M€ de receita no imediato, mas atrai investimento e alarga a base. Atenção: desde 2024 a UE aplica o imposto mínimo global de 15% (Pilar 2 da OCDE) às multinacionais com receitas acima de 750 M€. Abaixo de 15%, essas empresas pagam a diferença na mesma — o corte só beneficia as empresas mais pequenas.')}
+    ${ctl('ivaN', 'IVA — taxa normal', 0, 27, 1, FMTS.ivaN, 'A taxa máxima na UE é a da Hungria (27%). Portugal tem 23% no continente, 22% na Madeira e 16% nos Açores. A diretiva europeia do IVA obriga a uma taxa normal de pelo menos 15%: abaixo disso, a Comissão abre um processo de infração e Portugal pode ser condenado no Tribunal de Justiça da UE. O IVA é a maior fonte de receita fiscal (≈25 mil milhões): pô-lo a zero obriga a cortar despesa ou a endividar muito.')}
+    ${ctl('ivaI', 'IVA — taxa intermédia (restauração…)', 0, 23, 1, FMTS.ivaI)}
+    ${ctl('ivaR', 'IVA — taxa reduzida (bens essenciais)', 0, 13, 1, FMTS.ivaR, 'Desde 2023 houve IVA zero temporário num cabaz de alimentos essenciais. Desde 2022 a diretiva permite taxa zero numa lista limitada de bens essenciais.')}
+    ${ctl('isp', 'ISP e impostos especiais (nível)', 0, 200, 1, FMTS.isp, 'Combustíveis, tabaco, álcool, bebidas açucaradas e veículos.')}
+    ${ctl('pat', 'Impostos sobre o património (IMI, IMT, AIMI)', 0, 200, 1, FMTS.pat, 'Receita sobretudo das autarquias. Mexer aqui afeta o mercado da habitação e as finanças locais.')}
    </div>
    <div class="card"><h3>Trabalho — Segurança Social (TSU)</h3>
-    ${ctl('tsuE', 'TSU da entidade empregadora', 15, 30, 0.25, FMTS.tsuE, 'Baixar a TSU das empresas reduz o custo do trabalho e ajuda o emprego, mas cria um buraco na Segurança Social que tem de ser compensado.')}
-    ${ctl('tsuT', 'TSU do trabalhador', 7, 14, 0.5, FMTS.tsuT)}
+    ${ctl('tsuE', 'TSU da entidade empregadora', 0, 35, 0.25, FMTS.tsuE, 'Baixar a TSU das empresas reduz o custo do trabalho e ajuda o emprego, mas cria um buraco na Segurança Social que tem de ser compensado.')}
+    ${ctl('tsuT', 'TSU do trabalhador', 0, 20, 0.5, FMTS.tsuT, 'Sem contribuições, as pensões (≈34 mil milhões por ano) passam a ser pagas pelo Orçamento do Estado.')}
     <h3 style="margin-top:18px">Simulador: quanto paga um trabalhador?</h3>
-    <div class="ctl"><div class="ctlh"><label>Salário bruto mensal</label><b id="simv">${fmt(S.sim || 1500, 0)} €</b></div><input type="range" min="870" max="8000" step="10" value="${S.sim || 1500}" id="simr" aria-label="Salário bruto mensal"></div>
+    <div class="ctl"><div class="ctlh"><label>Salário bruto mensal</label><b id="simv">${fmt(S.sim || 1500, 0)} €</b></div><input type="range" min="400" max="8000" step="10" value="${S.sim || 1500}" id="simr" aria-label="Salário bruto mensal"></div>
     <div data-live="irssim">${irsSim()}</div>
    </div>
   </div>`;
@@ -2408,7 +2429,7 @@ function irsSim() {
   const P = VIEW(); const m = S.sim || 1500; const W = S.e.avgWage / 1650;
   const anual = m * 14, ssT = anual * P.tsuT / 100, ded = Math.max(DED_ESP * W, ssT);
   const col = Math.max(0, anual - ded);
-  const calc = (PP) => { const prog = irsProg(col, PP.irs.rates, PP.irs.limits) + (PP.irs.solid ? irsSolid(col) : 0); return Math.max(0, Math.min(Math.max(0, prog - 250), anual - PP.smn * 14)); };
+  const calc = (PP) => { const prog = irsProg(col, PP.irs.rates, PP.irs.limits) + (PP.irs.solid ? irsSolid(col) : 0); return Math.max(0, Math.min(Math.max(0, prog - 250), anual - (PP.smn > 0 ? PP.smn : 920 * W) * 14)); };
   const irs = calc(P), irsL = calc(baseP());
   const liq = anual - ssT - irs; const custo = anual * (1 + P.tsuE / 100);
   let marg = 0; for (let i = 0; i < P.irs.limits.length; i++) if (col > P.irs.limits[i]) marg = P.irs.rates[i + 1]; if (col <= P.irs.limits[0]) marg = P.irs.rates[0];
@@ -2424,7 +2445,7 @@ function irsSim() {
 LIVE.irssim = irsSim; LIVE.irstable = irsTable;
 
 TABV.estado = () => {
-  regFmt('fpHead', (v) => sgn(v) + '% / ano'); regFmt('fpPay', (v) => sgn(v) + '%'); regFmt('pensUpd', (v) => sgn(v) + '%'); regFmt('smn', (v) => fmt(v, 0) + ' €');
+  regFmt('fpHead', (v) => sgn(v) + '% / ano'); regFmt('fpPay', (v) => sgn(v) + '%'); regFmt('pensUpd', (v) => sgn(v) + '%'); regFmt('smn', (v) => v <= 0 ? 'abolido' : fmt(v, 0) + ' €');
   const e = S.e;
   return `${lockNote()}<div data-live="proj">${projBox()}</div>
   <div class="two">
@@ -2436,13 +2457,13 @@ TABV.estado = () => {
    <div class="card"><h3>Pensões e rendimentos</h3>
     <div class="kv"><span>Despesa com pensões</span><b>${bn(e.pens)}</b></div>
     ${ctl('pensUpd', 'Atualização das pensões', -3, 10, 0.1, FMTS.pensUpd, 'A lei manda atualizar com a inflação, mais um bónus se o PIB crescer acima de 2%. O valor pré-preenchido segue (aproximadamente) a fórmula legal. Pensionistas são cerca de 3 milhões de eleitores.')}
-    ${ctl('smn', 'Salário mínimo nacional', 800, 1600, 5, FMTS.smn, 'Acordo de concertação: 970 € em 2027, a caminho de 1 100 € em 2029. Acima de ~90% do salário mediano o desemprego começa a subir no modelo.')}
+    ${ctl('smn', 'Salário mínimo nacional', 0, 2000, 5, FMTS.smn, 'Acordo de concertação: 970 € em 2027, a caminho de 1 100 € em 2029. Acima de ~90% do salário mediano o desemprego começa a subir no modelo. Põe a 0 para abolir o salário mínimo: Itália, Dinamarca, Suécia, Finlândia e Áustria não têm salário mínimo legal, mas lá os contratos coletivos cobrem quase todos os trabalhadores e fixam mínimos por setor — em Portugal a cobertura é bem menor. No modelo, abolir reduz um pouco o desemprego estrutural mas baixa os salários mais baixos, aumenta a emigração e é muito impopular. O mínimo de existência do IRS mantém-se.')}
     <div class="kv"><span>Salário mínimo / mediano</span><b data-live="smnr">${smnR()}</b></div>
    </div>
   </div>
   <div class="card"><h3>Despesa em defesa</h3><div class="kv"><span>Defesa em % do PIB (critério NATO, aprox.)</span><b>${pct(e.nato || 2)}</b></div><p class="mut sm">Ajusta o envelope de Defesa no separador Orçamento. A NATO pede 3,5% até 2035.</p></div>`;
 };
-function smnR() { const r = VIEW().smn / S.e.medianWage * 100; return `<span class="${r > 90 ? 'neg' : ''}">${fmt(r, 0)}%</span>`; }
+function smnR() { if (VIEW().smn <= 0) return 'sem salário mínimo'; const r = VIEW().smn / S.e.medianWage * 100; return `<span class="${r > 90 ? 'neg' : ''}">${fmt(r, 0)}%</span>`; }
 LIVE.smnr = smnR;
 
 TABV.migracao = () => {
